@@ -12,6 +12,7 @@ import datetime as dt
 import email
 import email.policy
 import html
+import http.client
 import json
 import os
 import platform
@@ -79,7 +80,8 @@ def http_call(url, method="GET", headers=None, body=None, timeout=3.0):
             return r.status, r.read(2_000_000), time.monotonic() - start
     except urllib.error.HTTPError as e:
         return e.code, e.read(200_000), time.monotonic() - start
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException):
+        # HTTPException covers IncompleteRead: a target that drops the connection mid-reply is "no answer".
         return 0, b"", time.monotonic() - start
 
 
@@ -297,7 +299,10 @@ class Targets:
 
     def loop(self, every=5.0):
         while True:
-            self.refresh()
+            try:
+                self.refresh()
+            except Exception as exc:  # one bad probe must never stop the monitor thread
+                print(f"monitor: probe failed: {exc!r}", file=sys.stderr, flush=True)
             time.sleep(every)
 
     def snapshot(self):
