@@ -1,0 +1,7 @@
+machine,llm
+http://CUSTOMER_HOST:11434/v1,tinyllama
+http://CUSTOMER_HOST:11434/v1,qwen2.5:0.5b
+http://CUSTOMER_HOST:11434/v1,smollm2:360m
+http://CUSTOMER_HOST:11435/v1,tinyllama
+http://CUSTOMER_HOST:11435/v1,qwen2.5:0.5b
+http://CUSTOMER_HOST:11435/v1,smollm2:360m

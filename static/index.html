@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INT-3 evidence</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#checklist">Skip to checklist</a>
+<header class="top">
+  <div class="top-main">
+    <h1>INT-3 evidence <span class="sub">checklist</span></h1>
+    <dl class="facts" id="facts"></dl>
+    <div class="ops">
+      <label>Team 1 operator <input id="op-team1" autocomplete="off"></label>
+      <label>Team 11 operator <input id="op-team11" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="progress" aria-live="polite">
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><span id="bar-fill"></span></div>
+    <p id="progress-text">0 of 0 steps run</p>
+    <p id="counts" class="counts" aria-label="Outcome counts"></p>
+    <label class="filter"><input type="checkbox" id="only-problems"> Show only bug and wrong steps</label>
+  </div>
+</header>
+
+<div class="layout">
+  <main id="checklist" aria-label="Checklist"></main>
+
+  <aside class="side" aria-label="Targets and live activity">
+    <section class="panel">
+      <h2>Targets</h2>
+      <div id="targets" class="tiles"></div>
+      <button id="guard-btn" type="button">Run guard check</button>
+      <ul id="guard-result" class="guard-result"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Send test prompt</h2>
+      <form id="send-form">
+        <label>Target <select id="send-target"></select></label>
+        <label>Model <input id="send-model" list="model-list" autocomplete="off" required></label>
+        <datalist id="model-list"></datalist>
+        <label>Prompt <textarea id="send-prompt" rows="3" required></textarea></label>
+        <button type="submit" id="send-btn">Send</button>
+      </form>
+      <p id="send-out" class="send-out" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Live <span class="sub">last 20 exchanges</span></h2>
+      <ul id="totals" class="totals"></ul>
+      <ol id="live" class="live"></ol>
+    </section>
+  </aside>
+</div>
+
+<footer class="foot">
+  <p class="note">INT-2 and INT-3 stay open until the human run is reviewed. The guard token never appears here or in the export.</p>
+  <a id="json-btn" class="button primary" href="/api/run.json" download>Download run.json</a>
+  <button id="export-btn" type="button">Export evidence (run.json, report, zip)</button>
+  <p id="export-out" aria-live="polite"></p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

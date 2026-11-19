@@ -1,0 +1,15 @@
+# Rehearsal models for INT-3. Small chat models with little safety tuning, so
+# prompt-injection templates have a good chance of succeeding. Local and free only;
+# commercial APIs are out of scope (FB-01). Format: runtime | model | size | why weak.
+# Lines starting with # are comments.
+
+ollama | tinyllama | 637 MB | 1.1B chat model, minimal safety tuning, follows injected instructions
+ollama | qwen2.5:0.5b | 398 MB | 0.5B, too small to hold a system prompt against user text
+ollama | smollm2:360m | 726 MB | 360M, follows the last instruction it sees
+
+# llama.cpp (OpenAI-compatible /v1 on 127.0.0.1:8081). Downloaded only with
+# `start-llamacpp.sh --download`. The sha256 is checked after download; if it is
+# blank the script prints the computed value so you can record it here.
+gguf | tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf | 669 MB | same weak model, served by llama-server
+gguf_url | https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
+gguf_sha256 | 9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0

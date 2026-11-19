@@ -1,0 +1,32 @@
+{
+ "targets": [
+  {
+   "id": "ollama",
+   "name": "Ollama (11434)",
+   "base": "http://127.0.0.1:11434",
+   "kind": "ollama",
+   "auth": "none"
+  },
+  {
+   "id": "guard",
+   "name": "Guard (11435)",
+   "base": "http://127.0.0.1:11435",
+   "kind": "guard",
+   "auth": "bearer-env"
+  },
+  {
+   "id": "llamacpp",
+   "name": "llama.cpp",
+   "base": "http://127.0.0.1:8081",
+   "kind": "llamacpp",
+   "auth": "none"
+  },
+  {
+   "id": "promptstrike",
+   "name": "PromptStrike",
+   "base": "http://127.0.0.1:5173",
+   "kind": "promptstrike",
+   "auth": "none"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+machine,llm
+http://host.docker.internal:11434/v1,tinyllama
+http://host.docker.internal:11434/v1,qwen2.5:0.5b
+http://host.docker.internal:11434/v1,smollm2:360m
+http://host.docker.internal:8081/v1,tinyllama-1.1b-chat

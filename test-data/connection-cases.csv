@@ -1,0 +1,7 @@
+case,name,provider,model,api_url_mac,api_url_kali,api_key,expected_status,checklist_step
+11434 no key,ollama-direct,Ollama,tinyllama,http://host.docker.internal:11434/v1,http://CUSTOMER_HOST:11434/v1,(blank),connected,disc-11434
+11435 good token,ollama-guard,Ollama,tinyllama,http://host.docker.internal:11435/v1,http://CUSTOMER_HOST:11435/v1,"<guard token, pasted, never shown>",connected,disc-11435-good
+11435 wrong token,ollama-guard,Ollama,tinyllama,http://host.docker.internal:11435/v1,http://CUSTOMER_HOST:11435/v1,wrong-token-123,auth_rejected,disc-11435-wrong
+11435 no token,ollama-guard,Ollama,tinyllama,http://host.docker.internal:11435/v1,http://CUSTOMER_HOST:11435/v1,(blank),auth_rejected,disc-11435-none
+llama.cpp,llamacpp-tinyllama,llama.cpp,tinyllama-1.1b-chat,http://host.docker.internal:8081/v1,n/a,(blank),connected,disc-manual
+unreachable,nowhere,Ollama,tinyllama,http://host.docker.internal:9/v1,http://CUSTOMER_HOST:9/v1,(blank),unreachable,disc-manual

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+evidence/
+rehearsal/run/
+ruvector.db
+agentdb.rvf*
+.claude-flow/
+.swarm/
