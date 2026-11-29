@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptStrike Check Server</title>
+<style>
+/* Home: two choices side by side, each with a live one-line status. PromptStrike tokens. */
+:root {
+  --surface: #ffffff; --surface-rail: #f5f5f4; --ink: #1c1c1b; --ink-muted: #5e5e5b;
+  --border: #e3e3e0; --border-control: #8a8a86; --accent: #b42318; --done: #2f6f4f; --open: #e3e3e0;
+  --sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --surface: #161616; --surface-rail: #1d1d1d; --ink: #ececea; --ink-muted: #a6a6a2;
+    --border: #2e2e2d; --border-control: #6f6f6b; --accent: #ff8b7e; --done: #7fc79d; --open: #2e2e2d; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 14px/20px var(--sans); }
+.page { max-width: 880px; padding: 48px 16px; display: grid; gap: 24px; }
+h1 { font-size: 22px; line-height: 28px; margin: 0; }
+p { margin: 0; }
+.muted { color: var(--ink-muted); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+a.choice { display: grid; gap: 10px; align-content: start; padding: 20px; border: 1px solid var(--border-control); border-radius: 4px;
+  color: inherit; text-decoration: none; background: var(--surface); }
+a.choice:hover { background: var(--surface-rail); }
+a.choice:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.name { font-size: 17px; line-height: 22px; font-weight: 600; }
+.go { color: var(--accent); font-weight: 600; }
+.stat { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; min-height: 20px; }
+.bar { height: 8px; border: 1px solid var(--border-control); border-radius: 4px; overflow: hidden; background: var(--open); }
+.bar i { display: block; height: 100%; width: 0; background: var(--done); }
+.foot { font-size: 12px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div>
+    <h1>PromptStrike check server</h1>
+    <p class="muted" id="when"></p>
+  </div>
+  <div class="choices">
+    <a class="choice" href="/run">
+      <span class="name">Evidence run</span>
+      <span class="muted">Walk the INT-3 checklist step by step, attach screenshots, check the model servers and export the evidence bundle.</span>
+      <div class="bar"><i id="run-bar"></i></div>
+      <span class="stat" id="run-stat">Loading…</span>
+      <span class="go">Open the checklist →</span>
+    </a>
+    <a class="choice" href="/tracker">
+      <span class="name">Project tracker</span>
+      <span class="muted">Where both teams are, what is required for December 4, the timeline, and the step list for Joel and Claude.</span>
+      <div class="bar"><i id="trk-bar"></i></div>
+      <span class="stat" id="trk-stat">Loading…</span>
+      <span class="go">Open the tracker →</span>
+    </a>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+$("when").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+fetch("/api/state").then((r) => r.json()).then((s) => {
+  const p = s.progress || {}, m = s.summary || {};
+  $("run-bar").style.width = (p.total ? (100 * p.run / p.total) : 0) + "%";
+  $("run-stat").textContent = `Run ${s.run_id} · ${p.run || 0} of ${p.total || 0} steps recorded · ${m.bug || 0} bug · ${m.wrong || 0} wrong`;
+}).catch(() => { $("run-stat").textContent = "Run status unavailable"; });
+fetch("/api/tracker").then((r) => r.json()).then((v) => {
+  const s = v.summary;
+  $("trk-bar").style.width = s.project.pct + "%";
+  $("trk-stat").textContent = `Project ${s.project.pct}% closed · Required for Dec 4 ${s.required.pct}% · ${s.days_left} days left`;
+  $("foot").textContent = v.redis ? "Saved in Redis and on disk." : "Redis is not reachable; saving to disk only.";
+}).catch(() => { $("trk-stat").textContent = "Tracker status unavailable"; });
+</script>
+</body>
+</html>

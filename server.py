@@ -11,6 +11,7 @@ import base64
 import datetime as dt
 import email
 import email.policy
+import hashlib
 import html
 import http.client
 import json
@@ -31,6 +32,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import kv  # noqa: E402  (shared Redis helper, standard library only)
+import tracker.tracker as tracker  # noqa: E402
 REPO = HERE
 # The PromptStrike checkout under test (for the revision shown in the header).
 PROMPTSTRIKE_DIR = Path(os.environ.get("PROMPTSTRIKE_DIR") or (HERE.parent / "CS4311_PromptStrike_Echo_Fall2026")).expanduser()
@@ -42,7 +46,8 @@ OUTPUT_TYPES = ("", "UI screen", "API response", "model reply", "tool output", "
 PASSED = {"pass": True, "bug": False, "wrong": False}
 STORED_NAME = re.compile(r"^[a-f0-9]{12}\.(png|jpg|webp)$")
 RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
-STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+STATIC = {"/": "home.html", "/run": "index.html", "/index.html": "index.html", "/app.js": "app.js",
+          "/style.css": "style.css", "/tracker": "tracker.html"}
 MIME = {"html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8"}
 
 
@@ -98,11 +103,23 @@ class Config:
         self.targets = json.loads(Path(args.targets).read_text())["targets"]
         self.guard_activity = Path(args.guard_activity)
         self.token = self._read_token(args.token_file)
-        self.run_id = args.run_id or dt.datetime.now().strftime("%Y%m%d-%H%M")
+        evidence_dir = Path(args.evidence_dir).resolve()
+        # Redis keys are scoped to the evidence folder, so a test run never touches the real run.
+        self.kv_ns = "ps:int:" + hashlib.sha1(str(evidence_dir).encode()).hexdigest()[:10]
+        self.run_id = args.run_id or ("" if getattr(args, "new_run", False) else self._last_run(evidence_dir)) \
+            or dt.datetime.now().strftime("%Y%m%d-%H%M")
         if not RUN_ID.match(self.run_id):
             raise SystemExit("invalid --run-id")
-        self.run_dir = Path(args.evidence_dir) / self.run_id
+        self.run_dir = evidence_dir / self.run_id
         self.step_ids = {s["id"] for sec in self.checklist["sections"] for s in sec["steps"]}
+
+    def _last_run(self, evidence_dir: Path) -> str:
+        """The run to reopen on start: the one Redis last saw, else the newest run folder on disk."""
+        rid = kv.get_str(self.kv_ns + ":last_run") or ""
+        if RUN_ID.match(rid):
+            return rid
+        runs = sorted((p for p in evidence_dir.glob("*/state.json")), key=lambda p: p.stat().st_mtime)
+        return runs[-1].parent.name if runs else ""
 
     @staticmethod
     def _read_token(token_file):
@@ -116,23 +133,32 @@ class Config:
 
 
 class Store:
-    """Per-run state on disk: state.json plus files/<step>/<name>."""
+    """Per-run state in Redis and on disk (state.json), plus screenshots on disk in files/<step>/<name>."""
 
     def __init__(self, cfg: Config):
         self.cfg, self.lock = cfg, threading.Lock()
         self.path = cfg.run_dir / "state.json"
+        self.key = f"{cfg.kv_ns}:run:{cfg.run_id}"
         self.state = self._load()
+        kv.set_json(self.key, self.state)  # a run that only existed on disk is in Redis from the first start
+        kv.set_str(cfg.kv_ns + ":last_run", cfg.run_id)
 
     def _load(self):
-        if self.path.exists():
-            return json.loads(self.path.read_text())
+        cached = kv.get_json(self.key)
+        disk = json.loads(self.path.read_text()) if self.path.exists() else None
+        # Take whichever copy was saved last; both are written on every change.
+        for state in sorted((s for s in (cached, disk) if isinstance(s, dict)),
+                            key=lambda s: s.get("saved", ""), reverse=True):
+            return state
         return {"run_id": self.cfg.run_id, "created": now_iso(), "operators": {"team1": "", "team11": ""}, "steps": {}}
 
     def _save(self):
+        self.state["saved"] = now_iso()
         self.cfg.run_dir.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.state, indent=1))
         tmp.replace(self.path)
+        kv.set_json(self.key, self.state)
 
     def step(self, sid):
         if sid not in self.cfg.step_ids:
@@ -608,9 +634,20 @@ class App:
             ("POST", "api", "export"): lambda: export_run(self.cfg, self.store, self.targets),
             ("GET", "api", "run.json"): lambda: json.loads(redact(json.dumps(build_run_json(self.cfg, self.store, self.targets)), self.cfg.token)),
             ("POST", "api", "meta"): lambda: self.store.set_operators(json_body(body)),
+            ("GET", "api", "tracker"): tracker.view,
+            ("POST", "api", "tracker-sync"): tracker.sync,
         }
         if r in table:
             return table[r]()
+        try:
+            if r and r[:2] == ("POST", "api") and parts[1] == "tracker-step" and len(parts) == 3:
+                return tracker.update_step(sid, json_body(body))
+            if r == ("POST", "api", "tracker-event") and len(parts) == 2:
+                return tracker.add_event(json_body(body))
+            if r and r[:2] == ("DELETE", "api") and parts[1] == "tracker-event" and len(parts) == 3:
+                return tracker.remove_event(sid)
+        except (KeyError, ValueError) as e:
+            raise ApiError(400, str(e).strip("'"))
         if r and r[:2] == ("POST", "api") and parts[1] == "step" and len(parts) == 3:
             return self.store.update(sid, json_body(body))
         if r and parts[1] == "step" and method == "POST" and len(parts) == 4 and parts[3] == "upload":
@@ -705,7 +742,8 @@ def parse_args(argv=None):
     p.add_argument("--targets", default=str(HERE / "targets.json"))
     p.add_argument("--checklist", default=str(HERE / "checklist.json"))
     p.add_argument("--evidence-dir", default=str(REPO / "evidence" / "int-runs"))
-    p.add_argument("--run-id", default="")
+    p.add_argument("--run-id", default="", help="reopen this run; default reopens the last run (Redis, else newest on disk)")
+    p.add_argument("--new-run", action="store_true", help="start a new run instead of reopening the last one")
     p.add_argument("--token-file", default=str(Path.home() / ".config" / "promptstrike-int3" / "token"),
                    help="file holding the guard token (INT_GUARD_TOKEN wins); default is the file the rehearsal guard writes")
     p.add_argument("--guard-activity", default=str(HERE / "rehearsal" / "run" / "guard-activity.jsonl"))

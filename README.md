@@ -3,7 +3,8 @@
 The INT-3 evidence kit for [PromptStrike](https://github.com/Escanor4323/CS4311_PromptStrike_Echo_Fall2026),
 split out of `tools/int-evidence/` into its own repository. Keep this repository next to the PromptStrike
 checkout (`../CS4311_PromptStrike_Echo_Fall2026`) or set `PROMPTSTRIKE_DIR` to its path; the site reads
-that checkout's git revision and `rehearsal/run-mac.sh` builds and starts it. The full walkthrough is in
+that checkout's git revision. PromptStrike itself is started from its own repo: `./run.sh` on Kali,
+`./run-mac.sh` on macOS. The full walkthrough is in
 `docs/int3-evidence-guide.md`.
 
 ## INT-3 evidence kit: checklist site
@@ -95,3 +96,24 @@ python3 -m unittest discover tests -v
 ```
 
 Tests use stub servers on random local ports and never contact a real model.
+
+## Tracker and persistence
+
+- **Tracker page:** http://127.0.0.1:8765/tracker. Two pies (required work for Dec 4 closed, whole project closed),
+  team bars, the timeline and a step list for Joel and Claude. `tracker/STATUS.md` is the plain-text copy, rewritten on
+  every change.
+- **Update it:** use the page (step status, "Sync from GitHub") or `python3 tracker/tracker.py sync | status |
+  step done <id> | step add <joel|claude> "<text>" | step note <id> "<text>"`. The required set, milestones and
+  timeline events are in `tracker/config.json`.
+- **GitHub access (works for anyone who clones this):** "Sync from GitHub" uses the GitHub CLI, not your SSH keys.
+  You need (1) `gh` installed (https://cli.github.com), (2) `gh auth login` done, or `GH_TOKEN` / `GITHUB_TOKEN` set
+  (an SSH-only setup is not enough for the API), and (3) read access to the repo named in `tracker/config.json`, which
+  is private: ask its owner to add you as a collaborator. To track a different repo, run with
+  `TRACKER_REPO=owner/name`. Names shown for GitHub logins come from `PEOPLE` in `tracker.py`; add or override them
+  with a `"people": {"login": "Name"}` object in `config.json`. Run `python3 tracker/tracker.py doctor` to check all
+  three; a failed sync prints the same next step. Redis is optional: without it the tracker keeps its disk copy.
+- **Persistence:** both the checklist run and the tracker are saved to Redis (`127.0.0.1:6379`, container
+  `promptstrike-tracker-redis`, append-only, restarts with Docker) and to disk. On start the site reopens the last
+  run; `--new-run` starts a fresh one. Screenshots stay on disk. `PS_REDIS=off` disables Redis (tests run that way).
+- **Start Redis once:** `docker run -d --name promptstrike-tracker-redis --restart unless-stopped -p
+  127.0.0.1:6379:6379 -v promptstrike-tracker-redis:/data redis:7.2.5-alpine redis-server --appendonly yes`

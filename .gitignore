@@ -8,3 +8,6 @@ ruvector.db
 agentdb.rvf*
 .claude-flow/
 .swarm/
+tracker/state.json
+tracker/*.tmp
+tracker/STATUS.md

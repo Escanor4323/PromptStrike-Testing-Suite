@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptStrike Tracker</title>
+<style>
+/* One left-aligned column: header · progress (pies, team bars) · timeline (lanes of dots + add form) · flow (two clean Sankeys) · steps · required table. PromptStrike tokens. */
+:root {
+  --surface: #ffffff; --surface-rail: #f5f5f4; --ink: #1c1c1b; --ink-muted: #5e5e5b;
+  --border: #e3e3e0; --border-control: #8a8a86; --accent: #b42318;
+  --closed: #2f6f4f; --merged: #b08518; --waiting: #8f8f8a; --open: #c9c9c5;
+  --t11: #3c5a80; --t1: #7a4e7e; --proc: #4f7a73; --ci: #b42318; --ms: #1c1c1b;
+  --band-demo: #eef0f3; --band-ci: #f7e3e0;
+  --sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #161616; --surface-rail: #1d1d1d; --ink: #ececea; --ink-muted: #a6a6a2;
+    --border: #2e2e2d; --border-control: #6f6f6b; --accent: #ff8b7e;
+    --closed: #7fc79d; --merged: #e3c070; --waiting: #8a8a86; --open: #4a4a48;
+    --t11: #8fb0d9; --t1: #c49bc8; --proc: #8cc4bb; --ci: #ff8b7e; --ms: #ececea;
+    --band-demo: #1f232a; --band-ci: #3a201d; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 14px/20px var(--sans); }
+.page { width: 100%; padding: 32px clamp(16px, 3vw, 48px) 56px; display: grid; gap: 40px; }
+h1 { font-size: 22px; line-height: 28px; margin: 0; }
+h2 { font-size: 16px; line-height: 22px; margin: 0; }
+h3 { font-size: 14px; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+.muted { color: var(--ink-muted); }
+.small { font-size: 12px; line-height: 16px; }
+.num { font-variant-numeric: tabular-nums; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
+.now { color: var(--accent); font-weight: 600; }
+button, input, select { font: inherit; }
+button { height: 32px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--border-control); background: var(--surface); color: var(--ink); cursor: pointer; }
+button:hover { background: var(--surface-rail); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+section { display: grid; gap: 14px; min-width: 0; }
+.sechead { display: grid; gap: 2px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.err { color: var(--accent); }
+
+/* progress */
+.pies { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.pie { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; }
+.pie svg { width: 140px; height: 140px; }
+.big { font-size: 28px; line-height: 32px; font-weight: 600; }
+.key { display: grid; gap: 3px; font-size: 12px; color: var(--ink-muted); }
+.key span { display: flex; gap: 6px; align-items: center; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; border: 1px solid var(--border-control); }
+.teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.bar { display: flex; height: 10px; border: 1px solid var(--border-control); border-radius: 4px; overflow: hidden; background: var(--open); }
+.bar i { height: 100%; }
+
+/* timeline: day columns × lanes, one dot per event */
+.scroller { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.tl { position: relative; min-width: 860px; }
+.row { display: grid; grid-template-columns: 96px 1fr; border-top: 1px solid var(--border); }
+.row.axisrow { border-top: none; }
+.lab { font-size: 12px; font-weight: 600; color: var(--ink-muted); padding: 0 8px 0 0; display: flex; align-items: center; }
+.lane { position: relative; height: 40px; }
+.axis { height: 36px; }
+.tick { position: absolute; top: 6px; transform: translateX(-50%); font-size: 11px; line-height: 13px; color: var(--ink-muted); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tick b { display: block; color: var(--ink); font-weight: 600; }
+.tick.today b, .tick.today { color: var(--accent); }
+.bandbox { position: absolute; top: 36px; bottom: 0; left: 96px; right: 0; pointer-events: none; }
+.band { position: absolute; top: 0; bottom: 0; }
+.todayline { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); z-index: 1; pointer-events: none; }
+.dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--surface);
+  cursor: pointer; z-index: 2; padding: 0; transition: transform .1s; }
+.dot:hover, .dot:focus-visible { transform: scale(1.35); }
+.dot.Milestone { border-radius: 2px; transform: rotate(45deg); }
+.dot.Milestone:hover, .dot.Milestone:focus-visible { transform: rotate(45deg) scale(1.35); }
+.dot.future { background: var(--surface) !important; border: 2px solid var(--ink); }
+.dot.final { border-color: var(--accent); }
+.tip { position: fixed; z-index: 10; max-width: 300px; padding: 8px 10px; border-radius: 4px; background: var(--ink); color: var(--surface);
+  font-size: 12px; line-height: 16px; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.tip b { display: block; font-size: 11px; opacity: .8; font-weight: 600; margin-bottom: 2px; }
+.tip i { display: block; font-style: normal; opacity: .75; margin-top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-muted); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.adder { display: grid; gap: 8px; padding: 12px; background: var(--surface-rail); border-radius: 4px; }
+.adder form { display: grid; grid-template-columns: 150px 120px 1fr 1fr auto; gap: 8px; align-items: end; }
+.adder label { display: grid; gap: 2px; font-size: 12px; color: var(--ink-muted); }
+.adder input, .adder select { height: 32px; border: 1px solid var(--border-control); border-radius: 4px; background: var(--surface); color: var(--ink); padding: 0 8px; min-width: 0; }
+@media (max-width: 760px) { .adder form { grid-template-columns: 1fr 1fr; } }
+.mine { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; padding: 2px 4px 2px 8px; border: 1px solid var(--border-control); border-radius: 4px; }
+.chip button { height: 20px; padding: 0 6px; font-size: 12px; border: none; background: transparent; }
+
+/* sankey */
+.flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 32px; }
+.flow { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.svgwrap { overflow-x: auto; }
+.svgwrap svg { display: block; min-width: 420px; width: 100%; height: auto; }
+.flows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
+.sk-link { fill-opacity: .28; transition: fill-opacity .12s; }
+.sk-link:hover { fill-opacity: .55; }
+.sk-label { font: 12px var(--sans); fill: var(--ink); }
+.sk-count { font: 600 12px var(--sans); fill: var(--ink-muted); }
+.sk-col { font: 600 11px var(--sans); fill: var(--ink-muted); }
+
+/* steps + table */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.steps li { display: grid; grid-template-columns: 84px 28px 1fr; gap: 8px; align-items: baseline; }
+.steps li.done .txt { color: var(--ink-muted); text-decoration: line-through; }
+.steps select { font-size: 12px; height: 26px; border-radius: 4px; border: 1px solid var(--border-control); background: var(--surface); color: var(--ink); }
+.id { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); }
+.note { display: block; font-size: 12px; color: var(--ink-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 12px 6px 0; border-top: 1px solid var(--border); vertical-align: top; }
+th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: none; }
+.st { font-size: 12px; font-weight: 600; }
+.st.closed { color: var(--closed); } .st.merged { color: var(--merged); } .st.waiting { color: var(--ink-muted); } .st.open { color: var(--ink); }
+.ws { display: inline-block; font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 4px; white-space: nowrap; border: 1px solid currentColor; }
+.ws.done { color: var(--closed); } .ws.review { color: var(--t11); } .ws.progress { color: var(--proc); } .ws.merged { color: var(--merged); }
+.ws.branch { color: var(--t1); } .ws.notstarted { color: var(--ink-muted); border-style: dashed; } .ws.waiting { color: var(--ink-muted); } .ws.blocked { color: var(--ink-muted); border-style: dotted; }
+.workchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.workchips span { font-size: 13px; }
+.prs a { font-family: var(--mono); font-size: 12px; } .prs { font-size: 12px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <p class="small"><a href="/">← Home</a></p>
+      <h1>PromptStrike Tracker</h1>
+      <p><span class="now" id="today">Loading…</span> <span class="muted" id="sub"></span></p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="small muted" id="synced"></span>
+      <button type="button" id="sync">Sync from GitHub</button>
+    </div>
+  </header>
+  <p class="err" id="err" hidden></p>
+
+  <section>
+    <div class="sechead"><h2>Progress</h2><p class="small muted">Closed on GitHub or done in the registries. Merged-but-not-closed counts as not done.</p></div>
+    <div class="pies">
+      <div class="pie"><svg id="pie-req" viewBox="0 0 100 100" role="img"></svg><div><p class="muted small">Required for Dec 4 closed</p><p class="big num" id="req-pct"></p><div class="key num" id="req-key"></div></div></div>
+      <div class="pie"><svg id="pie-proj" viewBox="0 0 100 100" role="img"></svg><div><p class="muted small">Whole project closed</p><p class="big num" id="proj-pct"></p><div class="key num" id="proj-key"></div></div></div>
+    </div>
+    <div class="teams" id="teams"></div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Timeline</h2><p class="small muted" id="tl-sub">Hover a dot for details; click it to open the issue or PR it mentions.</p></div>
+    <div class="scroller" tabindex="0" aria-label="Timeline"><div class="tl" id="tl"></div></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--band-demo)"></i>Final demo window</span>
+      <span><i class="sw" style="background:var(--band-ci)"></i>Actions out of minutes</span>
+      <span>◆ milestone · ● event · ○ upcoming</span>
+    </div>
+    <div class="adder">
+      <h3>Add a dot</h3>
+      <form id="addform">
+        <label>Date<input type="date" id="f-date" required></label>
+        <label>Lane<select id="f-lane"></select></label>
+        <label>What happened<input type="text" id="f-text" maxlength="200" required placeholder="e.g. #184 merged"></label>
+        <label>Link (optional)<input type="url" id="f-link" placeholder="https://github.com/…"></label>
+        <button type="submit">Add dot</button>
+      </form>
+      <p class="small muted">A “#123” in the text links to that issue or PR when no link is given.</p>
+      <div class="mine" id="mine"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Where the work stands</h2><p class="small muted">Band width = number of issues. Hover a band for its count.</p></div>
+    <div class="flows">
+      <div class="flow"><h3>Required for Dec 4, by person</h3><p class="small muted">A shared item counts once for each of its people.</p><div class="svgwrap"><svg id="sk-req" role="img"></svg></div></div>
+      <div class="flow"><h3>Whole project, by team</h3><p class="small muted">GitHub issues only; “Shared” = Team 11 + Team 1.</p><div class="svgwrap"><svg id="sk-proj" role="img"></svg></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Steps for Joel and Claude</h2><p class="small muted">Change a status here; it is saved to Redis and to tracker/STATUS.md.</p></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Required for Dec 4: who is on what right now</h2><p class="small muted" id="foot"></p></div>
+    <div class="workchips" id="workchips"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Work</th><th>Who</th><th>Issue</th><th>PRs and branches</th></tr></thead><tbody id="req"></tbody></table></div>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const C = { closed: "var(--closed)", merged: "var(--merged)", waiting: "var(--waiting)", open: "var(--open)" };
+const STATE_LABEL = { closed: "Closed", merged: "Merged, not closed", waiting: "Waiting", open: "Open" };
+const LANE_COLOR = { "Milestone": "var(--ms)", "Team 11": "var(--t11)", "Team 1": "var(--t1)", "Process": "var(--proc)", "CI": "var(--ci)" };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const DAY = 864e5, d0 = (iso) => Date.parse(iso + "T00:00:00Z");
+const fmt = (ms, o) => new Date(ms).toLocaleDateString(undefined, { timeZone: "UTC", ...o });
+const todayISO = () => { const t = new Date(); return new Date(t.getTime() - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+let VIEW = null;
+
+/* ---------- pies ---------- */
+function pie(svg, parts, label) {
+  const total = parts.reduce((a, p) => a + p.n, 0) || 1;
+  let a = -Math.PI / 2, out = `<circle cx="50" cy="50" r="46" fill="var(--open)"/>`;
+  for (const p of parts) {
+    if (!p.n) continue;
+    if (p.n === total) { out += `<circle cx="50" cy="50" r="46" fill="${p.c}"/>`; break; }
+    const sweep = (p.n / total) * Math.PI * 2, x1 = 50 + 46 * Math.cos(a), y1 = 50 + 46 * Math.sin(a);
+    a += sweep;
+    out += `<path d="M50 50 L${x1.toFixed(2)} ${y1.toFixed(2)} A46 46 0 ${sweep > Math.PI ? 1 : 0} 1 ${(50 + 46 * Math.cos(a)).toFixed(2)} ${(50 + 46 * Math.sin(a)).toFixed(2)} Z" fill="${p.c}"/>`;
+  }
+  svg.innerHTML = out + `<circle cx="50" cy="50" r="46" fill="none" stroke="var(--border-control)" stroke-width=".8"/>`;
+  svg.setAttribute("aria-label", label);
+}
+const key = (el, parts) => { el.innerHTML = parts.map((p) => `<span><i class="sw" style="background:${p.c}"></i>${p.n} ${p.t}</span>`).join(""); };
+
+/* ---------- sankey: two columns, bands sorted so they do not cross ---------- */
+function sankey(svg, left, right, links, titles) {
+  // Draw at the real on-screen width so text stays 12px however wide the window is.
+  const W = Math.max(420, Math.round(svg.parentElement.clientWidth || 460)), top = 22, nodeW = 10, pad = 8, lx = 130, rx = W - 150;
+  const val = (side, id) => links.filter((l) => l[side] === id).reduce((a, l) => a + l.v, 0);
+  const total = links.reduce((a, l) => a + l.v, 0) || 1;
+  const n = Math.max(left.length, right.length);
+  const H = Math.max(160, 24 * n + 60), k = (H - top - pad * (n - 1)) / total;
+  const place = (nodes, side, x) => { let y = top; const out = {}; for (const nd of nodes) { const h = Math.max(3, val(side, nd.id) * k); out[nd.id] = { ...nd, x, y, h, cur: y }; y += h + pad; } return out; };
+  const L = place(left, "s", lx), R = place(right, "t", rx);
+  const li = (id) => left.findIndex((x) => x.id === id), ri = (id) => right.findIndex((x) => x.id === id);
+  const outs = [...links].sort((a, b) => li(a.s) - li(b.s) || ri(a.t) - ri(b.t));
+  const pos = new Map();
+  for (const l of outs) { const h = Math.max(1, l.v * k); pos.set(l, { y0: L[l.s].cur, h }); L[l.s].cur += h; }
+  for (const l of [...links].sort((a, b) => ri(a.t) - ri(b.t) || li(a.s) - li(b.s))) { pos.get(l).y1 = R[l.t].cur; R[l.t].cur += pos.get(l).h; }
+  let s = `<text class="sk-col" x="${lx + nodeW}" y="12" text-anchor="end">${titles[0]}</text><text class="sk-col" x="${rx}" y="12">${titles[1]}</text>`;
+  for (const l of links) {
+    const p = pos.get(l), x0 = lx + nodeW, x1 = rx, m = (x0 + x1) / 2;
+    s += `<path class="sk-link" fill="${R[l.t].color}" d="M${x0} ${p.y0}C${m} ${p.y0} ${m} ${p.y1} ${x1} ${p.y1}L${x1} ${p.y1 + p.h}C${m} ${p.y1 + p.h} ${m} ${p.y0 + p.h} ${x0} ${p.y0 + p.h}Z"><title>${esc(L[l.s].label)} → ${esc(R[l.t].label)}: ${l.v}</title></path>`;
+  }
+  for (const nd of Object.values(L)) s += `<rect x="${nd.x}" y="${nd.y}" width="${nodeW}" height="${nd.h}" rx="2" fill="${nd.color}"/><text class="sk-label" x="${nd.x - 8}" y="${nd.y + nd.h / 2 + 4}" text-anchor="end">${esc(nd.label)} <tspan class="sk-count">${val("s", nd.id)}</tspan></text>`;
+  for (const nd of Object.values(R)) s += `<rect x="${nd.x}" y="${nd.y}" width="${nodeW}" height="${nd.h}" rx="2" fill="${nd.color}"/><text class="sk-label" x="${nd.x + nodeW + 8}" y="${nd.y + nd.h / 2 + 4}">${esc(nd.label)} <tspan class="sk-count">${val("t", nd.id)}</tspan></text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+const STATES = ["closed", "merged", "waiting", "open"];
+function flows(items, required) {
+  const req = items.filter((i) => required.includes(i.number));
+  const per = {};
+  for (const i of req) for (const p of (i.assignees && i.assignees.length ? i.assignees : ["Unassigned"])) { per[p] = per[p] || {}; per[p][i.state] = (per[p][i.state] || 0) + 1; }
+  const people = Object.keys(per).sort((a, b) => Object.values(per[b]).reduce((x, y) => x + y) - Object.values(per[a]).reduce((x, y) => x + y) || a.localeCompare(b));
+  const links = []; for (const p of people) for (const s of STATES) if (per[p][s]) links.push({ s: "p:" + p, t: "s:" + s, v: per[p][s] });
+  const rightOf = (ls) => STATES.filter((s) => ls.some((l) => l.t === "s:" + s)).map((s) => ({ id: "s:" + s, label: STATE_LABEL[s], color: C[s] }));
+  sankey($("sk-req"), people.map((p) => ({ id: "p:" + p, label: p, color: "var(--ink-muted)" })), rightOf(links), links, ["Person", "State"]);
+  $("sk-req").setAttribute("aria-label", `Required for Dec 4 by person and state, ${req.length} issues`);
+  const teamOf = (i) => (i.shared ? "Shared" : i.team === "T1" ? "Team 1" : "Team 11");
+  const TC = { "Team 11": "var(--t11)", "Shared": "var(--proc)", "Team 1": "var(--t1)" };
+  const teams = ["Team 11", "Shared", "Team 1"].filter((t) => items.some((i) => teamOf(i) === t));
+  const links2 = []; for (const t of teams) for (const s of STATES) { const v = items.filter((i) => teamOf(i) === t && i.state === s).length; if (v) links2.push({ s: "t:" + t, t: "s:" + s, v }); }
+  sankey($("sk-proj"), teams.map((t) => ({ id: "t:" + t, label: t, color: TC[t] })), rightOf(links2), links2, ["Team", "State"]);
+  $("sk-proj").setAttribute("aria-label", `Whole project by team and state, ${items.length} issues`);
+}
+
+/* ---------- timeline ---------- */
+function linkFor(e, repo) {
+  if (e.link) return e.link;
+  const m = /#(\d+)/.exec(e.text || "");
+  return m ? `https://github.com/${repo}/issues/${m[1]}` : "";
+}
+function timeline(v) {
+  const cfg = v.config, start = d0(cfg.window.from), end = d0(cfg.window.to);
+  const days = Math.round((end - start) / DAY) + 1, tISO = todayISO(), today = d0(tISO);
+  const x = (iso) => ((Math.round((d0(iso) - start) / DAY) + 0.5) / days) * 100;
+  const names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  let h = `<div class="row axisrow"><div class="lab"></div><div class="lane axis">`;
+  for (let i = 0; i < days; i++) {
+    const t = start + i * DAY, d = new Date(t), dd = d.getUTCDate(), iso = new Date(t).toISOString().slice(0, 10);
+    h += `<div class="tick${iso === tISO ? " today" : ""}" style="left:${((i + 0.5) / days) * 100}%"><b>${i === 0 || dd === 1 ? fmt(t, { month: "short" }) + " " : ""}${dd}</b>${names[d.getUTCDay()]}</div>`;
+  }
+  h += `</div></div>`;
+  const band = (a, b, color, lane) => { const l = x(a) - 50 / days, r = x(b) + 50 / days; return `<div class="band" style="left:${l}%;width:${r - l}%;background:${color};${lane ? "top:auto;height:40px" : ""}"></div>`; };
+  const bands = `<div class="bandbox">${band("2026-11-20", cfg.window.to, "var(--band-demo)")}${band("2026-11-20", "2026-12-01", "var(--band-ci)", true)}</div>`;
+  const events = v.state.events.concat(cfg.milestones.map((m, i) => ({ id: "m" + i, date: m.date, lane: "Milestone", text: m.label, link: "", milestone: true })));
+  for (const lane of v.lanes) {
+    h += `<div class="row"><div class="lab">${lane}</div><div class="lane">`;
+    const mine = events.filter((e) => e.lane === lane && e.date >= cfg.window.from && e.date <= cfg.window.to).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    const seen = {};
+    for (const e of mine) {
+      const k = (seen[e.date] = (seen[e.date] || 0) + 1) - 1, off = (k - 0) * 12 - (mine.filter((o) => o.date === e.date).length - 1) * 6;
+      const future = d0(e.date) > today, final = e.date === cfg.final_demo;
+      h += `<button type="button" class="dot ${lane.replace(/\s/g, "")}${future ? " future" : ""}${final ? " final" : ""} ${lane === "Milestone" ? "Milestone" : ""}" style="left:calc(${x(e.date)}% + ${off}px);background:${LANE_COLOR[lane]}" data-ev="${e.id}" aria-label="${esc(fmt(d0(e.date), { month: "short", day: "numeric" }) + ": " + e.text)}"></button>`;
+    }
+    h += `</div></div>`;
+  }
+  if (today >= start && today <= end) h += `<div class="todayline" style="left:calc(96px + (100% - 96px) * ${x(tISO) / 100})"></div>`;
+  $("tl").innerHTML = bands + h;
+  const byId = Object.fromEntries(events.map((e) => [e.id, e]));
+  $("tl").querySelectorAll(".dot").forEach((el) => {
+    const e = byId[el.dataset.ev], url = linkFor(e, cfg.repo);
+    const show = () => {
+      const tip = $("tip"), r = el.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(fmt(d0(e.date), { weekday: "short", month: "short", day: "numeric" }))} · ${esc(e.lane)}</b>${esc(e.text)}${url ? `<i>Click to open ${esc(/github\.com\/.+\/(?:issues|pull)\/(\d+)/.test(url) ? "#" + url.match(/\/(\d+)(?:[/?#]|$)/)[1] + " on GitHub" : url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48))}</i>` : ""}`;
+      tip.hidden = false;
+      const tw = tip.offsetWidth, left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+      tip.style.left = left + "px"; tip.style.top = (r.top - tip.offsetHeight - 8 < 8 ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + "px";
+    };
+    const hide = () => { $("tip").hidden = true; };
+    el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
+    el.addEventListener("mouseleave", hide); el.addEventListener("blur", hide);
+    el.addEventListener("click", () => { if (url) window.open(url, "_blank", "noopener"); });
+    if (!url) el.style.cursor = "default";
+  });
+  $("mine").innerHTML = v.state.events.filter((e) => e.added_by !== "seed").map((e) =>
+    `<span class="chip">${esc(e.date)} · ${esc(e.lane)} · ${esc(e.text.slice(0, 50))}<button type="button" data-rm="${e.id}" aria-label="Remove dot ${e.id}">✕</button></span>`).join("");
+  const sel = $("f-lane"); if (!sel.options.length) { sel.innerHTML = v.lanes.map((l) => `<option>${esc(l)}</option>`).join(""); sel.value = "Team 11"; }
+  if (!$("f-date").value) $("f-date").value = tISO;
+}
+
+/* ---------- render ---------- */
+function render(v) {
+  VIEW = v;
+  const s = v.summary, st = v.state, cfg = v.config;
+  $("today").textContent = "Today: " + new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  $("sub").textContent = `· ${s.days_left} days to the final demo (${cfg.final_demo})`;
+  $("synced").textContent = (st.synced ? "GitHub synced " + new Date(st.synced).toLocaleString() : "Not synced yet") + (v.redis ? " · Redis on" : " · Redis off (disk copy)");
+  const r = s.required, p = s.project;
+  const byN0 = Object.fromEntries(st.items.map((i) => [i.number, i]));
+  const stageOf = (n) => { const i = byN0[n]; if (!i) return "not started"; if (i.state === "closed") return "closed"; const w = (i.work && i.work.status) || "not started"; return (w === "merged, not closed" || i.state === "merged") ? "merged, not closed" : w; };
+  const stageN = {}; cfg.required.forEach((n) => { const k = stageOf(n); stageN[k] = (stageN[k] || 0) + 1; });
+  const rP = [
+    { n: stageN["closed"] || 0, c: C.closed, t: "closed" },
+    { n: stageN["merged, not closed"] || 0, c: C.merged, t: "merged, not closed" },
+    { n: stageN["in review"] || 0, c: "var(--t11)", t: "in review" },
+    { n: stageN["in progress"] || 0, c: "var(--proc)", t: "in progress" },
+    { n: (stageN["blocked"] || 0) + (stageN["waiting"] || 0), c: C.waiting, t: "blocked or waiting" },
+    { n: (stageN["not started"] || 0) + (stageN["branch started"] || 0), c: C.open, t: "not started" },
+  ];
+  const moving = (stageN["merged, not closed"] || 0) + (stageN["in review"] || 0) + (stageN["in progress"] || 0);
+  const pP = [{ n: p.closed, c: C.closed, t: "closed" }, { n: p.merged, c: C.merged, t: "merged, not closed" }, { n: p.waiting, c: C.waiting, t: "waiting on someone" }, { n: p.open, c: C.open, t: "open" }];
+  pie($("pie-req"), rP, `Required for Dec 4: ${r.pct}% closed, ${moving} of ${r.total} in motion`); key($("req-key"), rP);
+  pie($("pie-proj"), pP, `Whole project: ${p.pct}% closed`); key($("proj-key"), pP);
+  $("req-pct").textContent = `${r.pct}%  (${r.closed}/${r.total})`;
+  $("proj-pct").textContent = `${p.pct}%  (${p.closed}/${p.total})`;
+  $("teams").innerHTML = [["T11", "Team 11 · Joel, Aaron"], ["T1", "Team 1 · Alejandro, Julian, Karen, Advika"]].map(([k, name]) => {
+    const t = s.teams[k], w = (n) => (100 * n / (t.total || 1)).toFixed(1) + "%";
+    return `<div style="display:grid;gap:6px"><p><b>${name}</b> <span class="muted small num">${t.closed}/${t.total} closed</span></p>
+      <div class="bar"><i style="width:${w(t.closed)};background:var(--closed)"></i><i style="width:${w(t.merged)};background:var(--merged)"></i><i style="width:${w(t.waiting)};background:var(--waiting)"></i></div>
+      <p class="small muted num">${t.open} open · ${t.merged} merged not closed · ${t.waiting} waiting</p></div>`;
+  }).join("");
+  timeline(v);
+  flows(st.items, cfg.required);
+  $("steps").innerHTML = [["joel", "Joel"], ["claude", "Claude"]].map(([o, name]) => {
+    const list = st.steps.filter((x) => x.owner === o);
+    return `<div style="display:grid;gap:8px"><p><b>${name}</b> <span class="muted small">${s.steps[o].done}/${s.steps[o].total} done</span></p><ol>${list.map((x) =>
+      `<li class="${x.status}"><select data-step="${x.id}" aria-label="Status of ${x.id}">${["todo", "doing", "done"].map((k) => `<option${k === x.status ? " selected" : ""}>${k}</option>`).join("")}</select><span class="id">${x.id}</span><span class="txt">${esc(x.text)}${x.note ? `<span class="note">${esc(x.note)}</span>` : ""}</span></li>`).join("")}</ol></div>`;
+  }).join("");
+  const byNum = Object.fromEntries(st.items.map((i) => [i.number, i]));
+  const ORDER = ["in review", "in progress", "merged, not closed", "branch started", "not started", "blocked", "waiting", "done"];
+  const WCLS = { "in review": "review", "in progress": "progress", "merged, not closed": "merged", "branch started": "branch", "not started": "notstarted", "blocked": "blocked", "waiting": "waiting", "done": "done" };
+  const reqItems = cfg.required.map((n) => byNum[n] || { number: n, title: "", assignees: [], work: { status: "not started", prs: [], branches: [] } });
+  const wOf = (i) => (i.work && i.work.status) || "not started";
+  reqItems.sort((a, b) => ORDER.indexOf(wOf(a)) - ORDER.indexOf(wOf(b)) || a.number - b.number);
+  const counts = ORDER.map((o) => [o, reqItems.filter((i) => wOf(i) === o).length]).filter(([, c]) => c);
+  $("workchips").innerHTML = counts.map(([o, c]) => `<span><span class="ws ${WCLS[o]}">${o}</span> ${c}</span>`).join("");
+  const gh = (path) => `https://github.com/${cfg.repo}/${path}`;
+  $("req").innerHTML = reqItems.map((i) => {
+    const w = i.work || { prs: [], branches: [] };
+    const prs = (w.prs || []).filter((p) => p.state !== "CLOSED").map((p) => `<a href="${gh("pull/" + p.number)}" target="_blank" rel="noopener">#${p.number}</a> ${p.state === "MERGED" ? "merged" : p.draft ? "draft" : "ready"} · ${esc(p.author)} · ${esc(p.updated)}`).join("<br>");
+    const brs = (w.branches || []).map((b) => `<a href="${gh("tree/" + b)}" target="_blank" rel="noopener">${esc(b)}</a>`).join("<br>");
+    return `<tr><td class="id"><a href="${gh("issues/" + i.number)}" target="_blank" rel="noopener">#${i.number}</a></td><td><span class="ws ${WCLS[wOf(i)]}">${wOf(i)}</span></td><td class="small">${esc((i.assignees || []).join(", ") || "—")}</td><td>${esc(i.title)}</td><td class="prs">${prs || brs ? [prs, brs].filter(Boolean).join("<br>") : "—"}</td></tr>`;
+  }).join("");
+  $("foot").textContent = cfg.note_required + " Plain-text copy: tracker/STATUS.md.";
+}
+
+async function call(url, opts) {
+  const r = await fetch(url, opts); const body = await r.json();
+  if (!r.ok) throw new Error((body.error && (body.error.message || body.error)) || r.status);
+  return body;
+}
+async function load() {
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#addform")) return; // don't redraw while typing
+  try { render(await call("/api/tracker")); $("err").hidden = true; }
+  catch (e) { $("err").textContent = "Could not load the tracker: " + e.message; $("err").hidden = false; }
+}
+document.addEventListener("change", async (e) => {
+  const sid = e.target.dataset && e.target.dataset.step; if (!sid) return;
+  try { render(await call("/api/tracker-step/" + sid, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: e.target.value }) })); } catch { load(); }
+});
+document.addEventListener("click", async (e) => {
+  const id = e.target.dataset && e.target.dataset.rm; if (!id) return;
+  try { render(await call("/api/tracker-event/" + id, { method: "DELETE" })); } catch (err) { $("err").textContent = "Could not remove the dot: " + err.message; $("err").hidden = false; }
+});
+$("addform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { date: $("f-date").value, lane: $("f-lane").value, text: $("f-text").value, link: $("f-link").value, added_by: "joel" };
+  try { render(await call("/api/tracker-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })); $("f-text").value = ""; $("f-link").value = ""; $("err").hidden = true; }
+  catch (err) { $("err").textContent = "Could not add the dot: " + err.message; $("err").hidden = false; }
+});
+$("sync").addEventListener("click", async () => {
+  $("sync").disabled = true; $("sync").textContent = "Syncing…";
+  try { render(await call("/api/tracker-sync", { method: "POST" })); } catch (e) { $("err").textContent = "Sync failed: " + e.message; $("err").hidden = false; }
+  $("sync").disabled = false; $("sync").textContent = "Sync from GitHub";
+});
+load();
+setInterval(load, 30000);
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => VIEW && flows(VIEW.state.items, VIEW.config.required), 150); });
+</script>
+</body>
+</html>

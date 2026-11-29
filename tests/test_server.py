@@ -1,4 +1,6 @@
 """Tests for the evidence site. Stub targets on random local ports; no real LLM is contacted."""
+import os
+os.environ.setdefault("PS_REDIS", "off")  # tests never touch the real Redis
 import json
 import sys
 import tempfile
@@ -279,7 +281,7 @@ class TestRunJson(SiteCase):
 
 class TestStatic(SiteCase):
     def test_pages_served(self):
-        for path in ("/", "/app.js", "/style.css"):
+        for path in ("/", "/run", "/tracker", "/app.js", "/style.css"):
             with urllib.request.urlopen(self.base + path) as r:
                 self.assertEqual(r.status, 200)
         with self.assertRaises(urllib.error.HTTPError):

@@ -1,0 +1,202 @@
+{
+  "repo": "Escanor4323/CS4311_PromptStrike_Echo_Fall2026",
+  "final_demo": "2026-12-04",
+  "window": {
+    "from": "2026-11-17",
+    "to": "2026-12-04"
+  },
+  "note_required": "Required = what must be closed for the December 4 final demo and customer checkpoint.",
+  "required": [
+    190,
+    198,
+    201,
+    202,
+    203,
+    204,
+    233,
+    185,
+    191,
+    192,
+    227,
+    228,
+    229,
+    188,
+    195,
+    187,
+    186,
+    193,
+    194,
+    197
+  ],
+  "merged_not_closed": [
+    202,
+    200,
+    201
+  ],
+  "pr_links": {
+    "184": [
+      229,
+      188
+    ],
+    "242": [
+      190
+    ],
+    "exclude": {
+      "146": [
+        208
+      ],
+      "250": [
+        188,
+        229
+      ]
+    }
+  },
+  "pr_links_note": "PR number -> issues it works on, for PRs whose title, branch and body do not name the item. PR #184 was closed and replaced by #250 (2026-11-28), so its links moved. 'exclude' lists PRs that only mention an item: #146 is QA-3 single-result deletion, not T1-DB-05 project deletion (checked against DB-05's criteria 2026-11-28). PR #250 merged on 2026-11-29 but only landed the S1.125 main-compatibility slice, so it is excluded from #188 and #229 (neither is complete).",
+  "local_done": {
+    "T11": 8,
+    "T1": 1
+  },
+  "local_done_note": "Done in the registries with no GitHub issue: Team 11 C11-6, C6-6 to C6-10, C1-4, DOC-01; Team 1 T1-GARAK-02.",
+  "registry_title": "^(\\d\\d — (BASE|C\\d+|INT|TEST)-\\d+ — |QA-\\d+ \\[|FB-[A-Z]+-\\d+ \\[|T1-[A-Z0-9-]+ \\[)",
+  "milestones": [
+    {
+      "date": "2026-11-19",
+      "label": "Cycle 3: working version one"
+    },
+    {
+      "date": "2026-11-20",
+      "label": "Final demo window opens (polish and fixes only)"
+    },
+    {
+      "date": "2026-11-21",
+      "label": "Customer demo feedback registered (#185–#198)"
+    },
+    {
+      "date": "2026-12-01",
+      "label": "GitHub Actions minutes reset"
+    },
+    {
+      "date": "2026-12-04",
+      "label": "Final demo and customer checkpoint"
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-11-17",
+      "lane": "Process",
+      "text": "CTD-001 landed; CTD-008 mirror CI"
+    },
+    {
+      "date": "2026-11-17",
+      "lane": "CI",
+      "text": "3,833 min used Nov 17–19"
+    },
+    {
+      "date": "2026-11-18",
+      "lane": "Team 11",
+      "text": "QA-1 to QA-9, C6-7 to C6-10 merged"
+    },
+    {
+      "date": "2026-11-18",
+      "lane": "Team 1",
+      "text": "VIZ-03, GARAK-04, API-01"
+    },
+    {
+      "date": "2026-11-19",
+      "lane": "Team 1",
+      "text": "VIZ-04, VIZ-05 merged"
+    },
+    {
+      "date": "2026-11-20",
+      "lane": "Team 11",
+      "text": "DOC-01 test backlog"
+    },
+    {
+      "date": "2026-11-21",
+      "lane": "Process",
+      "text": "Registries rewritten"
+    },
+    {
+      "date": "2026-11-22",
+      "lane": "Team 1",
+      "text": "API / GARAK-03 acceptance"
+    },
+    {
+      "date": "2026-11-23",
+      "lane": "Team 11",
+      "text": "FB-PF-1 in review (#242)"
+    },
+    {
+      "date": "2026-11-23",
+      "lane": "Process",
+      "text": "#199–#241 published, team split, local gate"
+    },
+    {
+      "date": "2026-11-24",
+      "lane": "Team 11",
+      "text": "Garak #184 updated onto main; local gate: unit 1177, Docker 68/68, UI 72/72, Garak in dropdown, real scan OK"
+    },
+    {
+      "date": "2026-11-24",
+      "lane": "Process",
+      "text": "CI crop and run-mac.sh split to their own branch; pushes waiting on Joel"
+    },
+    {
+      "date": "2026-11-24",
+      "lane": "Team 1",
+      "text": "Team 1 told to proceed on non-Garak items; Julian: DB-01 → DB-02 → DB-06 first"
+    }
+  ],
+  "seed_steps": [
+    {
+      "id": "j1",
+      "owner": "joel",
+      "text": "Send the team the pre-commit gate message"
+    },
+    {
+      "id": "j2",
+      "owner": "joel",
+      "text": "Confirm the $5 Actions cap at github.com/settings/billing"
+    },
+    {
+      "id": "j3",
+      "owner": "joel",
+      "text": "Decide: CI rotation through teammates' repos, or wait for Dec 1"
+    },
+    {
+      "id": "j4",
+      "owner": "joel",
+      "text": "Ask the instructor about UTEP-SW2 billing or education benefits"
+    },
+    {
+      "id": "j5",
+      "owner": "joel",
+      "text": "Share the tracker / timeline with the team"
+    },
+    {
+      "id": "j6",
+      "owner": "joel",
+      "text": "Open and merge the PR for docs/team11-1-demo-feedback-registry"
+    },
+    {
+      "id": "c1",
+      "owner": "claude",
+      "text": "Re-review PR #242 once Aaron applies the patches and reruns on Kali"
+    },
+    {
+      "id": "c2",
+      "owner": "claude",
+      "text": "Update roadmap/workflow docs: the private repo is the main repo (needs Joel's OK)"
+    },
+    {
+      "id": "c3",
+      "owner": "claude",
+      "text": "Build the CI rotation script and teammate setup (after j3)"
+    },
+    {
+      "id": "c4",
+      "owner": "claude",
+      "text": "Sync the tracker after each piece of work (python3 tracker/tracker.py sync)"
+    }
+  ]
+}

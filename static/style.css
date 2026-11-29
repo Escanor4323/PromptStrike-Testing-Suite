@@ -123,3 +123,6 @@ a.button.primary { background: var(--accent); color: var(--accent-ink); border-c
 .meta.commands .cmd.this-os { opacity: 1; font-weight: 600; }
 .meta.commands .cmd .os { font-size: 0.85em; }
 .meta.commands code { white-space: pre-wrap; word-break: break-word; }
+
+.home-link { margin: 0 0 4px; font-size: 12px; }
+.home-link a { color: inherit; }

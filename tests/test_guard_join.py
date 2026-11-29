@@ -1,4 +1,6 @@
 """Join contract: what rehearsal/guard.py writes is what the site's read_guard_log reads."""
+import os
+os.environ.setdefault("PS_REDIS", "off")  # tests never touch the real Redis
 import sys
 import tempfile
 import unittest
