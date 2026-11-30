@@ -112,8 +112,8 @@ Tests use stub servers on random local ports and never contact a real model.
   `TRACKER_REPO=owner/name`. Names shown for GitHub logins come from `PEOPLE` in `tracker.py`; add or override them
   with a `"people": {"login": "Name"}` object in `config.json`. Run `python3 tracker/tracker.py doctor` to check all
   three; a failed sync prints the same next step. Redis is optional: without it the tracker keeps its disk copy.
-- **Design & definitions:** the "Design & definitions" tab on the tracker page (`/tracker#design`, deep link
-  `#design/<section-id>`) explains the architecture, process, history and terms, with a diagram per section. Content is
+- **Design & definitions:** its own page, `/design` (deep link `/design#<section-id>`; old `/tracker#design` links redirect),
+  explains how PromptStrike is built and run: the architecture, process, history and terms, with a diagram per section. Content is
   `tracker/design/sections/<id>.json` plus `tracker/design/diagrams/<id>.svg`; `tracker/design.py` reads it. Typing in
   the search box lists matching sections live (click one to open it); "Ask the project" returns an answer with sources
   and related sections from `tracker/knowledge.py` when it is available, and falls back to the section index when it is

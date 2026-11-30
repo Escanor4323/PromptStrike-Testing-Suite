@@ -48,7 +48,7 @@ PASSED = {"pass": True, "bug": False, "wrong": False}
 STORED_NAME = re.compile(r"^[a-f0-9]{12}\.(png|jpg|webp)$")
 RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 STATIC = {"/": "home.html", "/run": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-          "/style.css": "style.css", "/tracker": "tracker.html"}
+          "/style.css": "style.css", "/tracker": "tracker.html", "/design": "design.html"}
 MIME = {"html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8"}
 
 

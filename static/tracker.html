@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptStrike Tracker</title>
+<script>if (location.hash.indexOf("#design") === 0) location.replace("/design" + (location.hash.length > 8 ? "#" + location.hash.slice(8) : ""));</script>
 <style>
 /* One left-aligned column: header · progress (pies, team bars) · timeline (lanes of dots + add form) · flow (two clean Sankeys) · steps · required table. PromptStrike tokens. */
 :root {
@@ -125,56 +126,13 @@ th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: non
 .workchips { display: flex; flex-wrap: wrap; gap: 8px; }
 .workchips span { font-size: 13px; }
 .prs a { font-family: var(--mono); font-size: 12px; } .prs { font-size: 12px; color: var(--ink-muted); }
-
-/* design & definitions */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-top: -24px; }
-.tabs a { padding: 8px 14px; text-decoration: none; color: var(--ink-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 600; }
-.tabs a:hover { color: var(--ink); }
-.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
-.view { display: grid; gap: 40px; min-width: 0; }
-.view[hidden] { display: none; }
-.dz-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
-.dz { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 32px; align-items: start; }
-@media (max-width: 800px) { .dz { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
-.dz-side { display: grid; gap: 12px; position: sticky; top: 12px; min-width: 0; }
-@media (max-width: 800px) { .dz-side { position: static; } }
-.dz-search { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--border-control); border-radius: 4px; background: var(--surface); color: var(--ink); }
-.dz-results { display: grid; gap: 2px; border: 1px solid var(--border); border-radius: 4px; padding: 4px; background: var(--surface-rail); }
-.dz-results[hidden] { display: none; }
-.dz-hit, .dz-nav a, .dz-ask { display: grid; gap: 1px; text-align: left; height: auto; padding: 6px 8px; border: none; border-radius: 4px; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
-.dz-hit:hover, .dz-nav a:hover { background: var(--surface); }
-.dz-hit .m { font-size: 11px; color: var(--ink-muted); }
-.dz-ask { border: 1px solid var(--border-control); background: var(--surface); font-weight: 600; }
-.dz-ask.primary { border-color: var(--accent); color: var(--accent); }
-.dz-nav { display: grid; gap: 14px; max-height: 60vh; overflow-y: auto; }
-@media (max-width: 800px) { .dz-nav { max-height: 34vh; } }
-.dz-nav h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); padding: 0 8px 4px; }
-.dz-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
-.dz-nav a[aria-current="page"] { background: var(--surface-rail); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
-.dz-main { display: grid; gap: 20px; min-width: 0; }
-.dz-main h2 { font-size: 20px; line-height: 26px; }
-.dz-main .prose { display: grid; gap: 10px; max-width: 72ch; }
-.dia { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 8px; }
-.dia img { display: block; max-width: none; min-width: 560px; width: 100%; height: auto; }
-.dz-defs { display: grid; gap: 10px; margin: 0; }
-.dz-defs div { display: grid; gap: 1px; max-width: 72ch; }
-.dz-defs dt { font-weight: 700; }
-.dz-defs dd { margin: 0; color: var(--ink); }
-.dz-defs div[hidden] { display: none; }
-.dz-filter { max-width: 280px; height: 30px; padding: 0 8px; border: 1px solid var(--border-control); border-radius: 4px; background: var(--surface); color: var(--ink); }
-.dz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.dz-chips button { height: 28px; border-radius: 14px; font-size: 12px; }
-.dz-sources { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: 12px; color: var(--ink-muted); display: grid; gap: 2px; overflow-wrap: anywhere; }
-.dz-answer { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; padding: 12px 14px; display: grid; gap: 10px; max-width: 80ch; }
-.dz-state { padding: 12px; border: 1px dashed var(--border-control); border-radius: 4px; color: var(--ink-muted); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.dz-state.err { color: var(--accent); }
 </style>
 </head>
 <body>
 <div class="page">
   <header>
     <div>
-      <p class="small"><a href="/">← Home</a></p>
+      <p class="small"><a href="/">← Home</a> · <a href="/design">Design &amp; definitions</a></p>
       <h1>PromptStrike Tracker</h1>
       <p><span class="now" id="today">Loading…</span> <span class="muted" id="sub"></span></p>
     </div>
@@ -184,9 +142,7 @@ th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: non
     </div>
   </header>
   <p class="err" id="err" hidden></p>
-  <nav class="tabs" aria-label="Tracker sections"><a href="#progress" id="tab-progress" aria-current="page">Progress</a><a href="#design" id="tab-design">Design &amp; definitions</a></nav>
 
-<div class="view" id="view-progress">
   <section>
     <div class="sechead"><h2>Progress</h2><p class="small muted">Closed on GitHub or done in the registries. Merged-but-not-closed counts as not done.</p></div>
     <div class="pies">
@@ -236,25 +192,6 @@ th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: non
     <div class="workchips" id="workchips"></div>
     <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Work</th><th>Who</th><th>Issue</th><th>PRs and branches</th></tr></thead><tbody id="req"></tbody></table></div>
   </section>
-</div>
-
-<div class="view" id="view-design" hidden>
-  <section>
-    <div class="sechead dz-head">
-      <div><h2>Design &amp; definitions</h2><p class="small muted">How PromptStrike and this test setup fit together, in plain words. Search a term or ask a question.</p></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted" id="dz-mode" role="status">Search mode: checking…</span><button type="button" id="dz-rebuild">Rebuild index</button></div>
-    </div>
-    <div class="dz">
-      <div class="dz-side">
-        <label class="small muted" for="dz-q">Search the design notes</label>
-        <input class="dz-search" id="dz-q" type="search" autocomplete="off" maxlength="500" placeholder="e.g. guard, Redis, how does sync work?" role="combobox" aria-expanded="false" aria-controls="dz-results" aria-autocomplete="list">
-        <div class="dz-results" id="dz-results" hidden></div>
-        <nav class="dz-nav" id="dz-nav" aria-label="Design index"></nav>
-      </div>
-      <div class="dz-main" id="dz-main" aria-live="polite"></div>
-    </div>
-  </section>
-</div>
 </div>
 <div class="tip" id="tip" hidden></div>
 <script>
@@ -471,204 +408,6 @@ load();
 setInterval(load, 30000);
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => VIEW && flows(VIEW.state.items, VIEW.config.required), 150); });
-</script>
-<script>
-/* ---------- design & definitions: tab, index, live search, ask, section view. All data goes in via textContent. ---------- */
-(() => {
-  const ID = /^[a-z0-9-]{1,80}$/, el = (id) => document.getElementById(id);
-  const main = el("dz-main"), results = el("dz-results"), input = el("dz-q"), nav = el("dz-nav");
-  let groups = null, titles = {}, current = "", searchCtl = null, sectionCtl = null, timer = null, lastQ = "";
-
-  function h(tag, attrs, ...kids) {
-    const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs || {})) {
-      if (k === "class") n.className = v; else if (k === "on") for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn); else n.setAttribute(k, v);
-    }
-    for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
-    return n;
-  }
-  const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
-  const paras = (text) => String(text || "").split(/\n{2,}/).map((t) => t.trim()).filter(Boolean).map((t) => h("p", {}, t));
-  async function getJSON(url, opts) {
-    const r = await fetch(url, opts), body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((body && body.error) || "HTTP " + r.status);
-    return body;
-  }
-  const post = (url, q, signal) => getJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q }), signal });
-  const state = (text, retry, cls) => h("div", { class: "dz-state" + (cls ? " " + cls : ""), role: cls ? "alert" : "status" }, text, retry ? h("button", { type: "button", on: { click: retry } }, "Try again") : null);
-  const go = (id) => { if (location.hash === "#design/" + id) { current = ""; openSection(id); } else location.hash = "#design/" + id; };
-  const secBtn = (id, title) => h("button", { type: "button", on: { click: () => go(id) } }, title || titles[id] || id);
-
-  /* tabs */
-  function route() {
-    const parts = location.hash.replace(/^#/, "").split("/"), design = parts[0] === "design";
-    el("view-design").hidden = !design; el("view-progress").hidden = design;
-    el("tab-design").toggleAttribute("aria-current", design); el("tab-progress").toggleAttribute("aria-current", !design);
-    if (design) el("tab-design").setAttribute("aria-current", "page"); else el("tab-progress").setAttribute("aria-current", "page");
-    if (!design) { if (typeof VIEW !== "undefined" && VIEW) setTimeout(() => flows(VIEW.state.items, VIEW.config.required), 0); return; }
-    if (!groups) loadIndex();
-    const id = parts[1] ? decodeURIComponent(parts[1]) : "";
-    if (id && ID.test(id)) openSection(id); else if (id) { current = ""; clear(main).append(state("That section id is not valid.", null, "err")); markNav(); }
-    else if (!id && groups) openFirst();
-  }
-  function openFirst() { const f = groups.length && groups[0].sections[0]; if (f) openSection(f.id); }
-
-  /* index */
-  async function loadIndex() {
-    clear(nav).append(state("Loading index…"));
-    try {
-      groups = (await getJSON("/api/design/index")).groups || [];
-      titles = {}; groups.forEach((g) => g.sections.forEach((s) => { titles[s.id] = s.title; }));
-      drawNav();
-      if (!groups.length) { clear(main).append(state("No design sections have been written yet.")); return; }
-      if (!current && location.hash.replace(/^#design\/?/, "") === "") openFirst();
-    } catch (e) { groups = null; clear(nav).append(state("Could not load the index: " + e.message, loadIndex, "err")); }
-    loadStatus();
-  }
-  function drawNav() {
-    clear(nav);
-    for (const g of groups) nav.append(h("div", {}, h("h3", {}, g.group), h("ul", {}, g.sections.map((s) =>
-      h("li", {}, h("a", { href: "#design/" + s.id, "data-id": s.id, title: s.summary }, s.title))))));
-    markNav();
-  }
-  function markNav() { nav.querySelectorAll("a").forEach((a) => { if (a.dataset.id === current) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
-
-  /* section view */
-  async function openSection(id) {
-    if (id === current && main.dataset.kind === "section") return;
-    current = id; markNav(); results.hidden = true;
-    if (sectionCtl) sectionCtl.abort(); sectionCtl = new AbortController();
-    clear(main).append(state("Loading…")); main.dataset.kind = "loading";
-    try {
-      const d = await getJSON("/api/design/section/" + id, { signal: sectionCtl.signal });
-      drawSection(d); main.dataset.kind = "section"; document.title = d.title + " · PromptStrike Tracker";
-    } catch (e) {
-      if (e.name === "AbortError") return;
-      current = ""; main.dataset.kind = "error";
-      const gone = /unknown/.test(e.message);
-      clear(main).append(state(gone ? "There is no section called “" + id + "”." : "Could not load the section: " + e.message, gone ? null : () => openSection(id), "err"));
-    }
-  }
-  function drawSection(d) {
-    clear(main);
-    main.append(h("h2", { tabindex: "-1", id: "dz-title" }, d.title));
-    if (d.summary) main.append(h("p", { class: "muted" }, d.summary));
-    if (d.diagram) {
-      const src = "/design/diagram/" + d.id + ".svg", box = h("div", { class: "dia", tabindex: "0", role: "region", "aria-label": "Diagram, scrolls sideways" });
-      const img = h("img", { src, alt: d.diagram_alt || d.title + " diagram", loading: "lazy" });
-      img.addEventListener("error", () => { box.replaceWith(state("The diagram could not be loaded.")); });
-      box.append(img);
-      main.append(box, h("p", { class: "small" }, h("a", { href: src, target: "_blank", rel: "noopener" }, "Open diagram full size")));
-    }
-    main.append(h("div", { class: "prose" }, paras(d.description)));
-    if ((d.definitions || []).length) main.append(defs(d.definitions));
-    if ((d.related || []).length) main.append(h("div", { class: "dz-block" }, h("h3", {}, "Related"), h("div", { class: "dz-chips" }, d.related.map((r) => secBtn(r.id, r.title)))));
-    if ((d.sources || []).length) main.append(h("div", {}, h("h3", {}, "Sources"), h("ul", { class: "dz-sources" }, d.sources.map((s) => h("li", {}, String(s))))));
-    window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + scrollY - 60), behavior: "auto" });
-  }
-  function defs(list) {
-    const rows = list.map((x) => h("div", {}, h("dt", {}, x.term), h("dd", {}, x.meaning || "")));
-    const box = h("div", { style: "display:grid;gap:10px" }, h("h3", {}, "Definitions (" + list.length + ")"));
-    if (list.length > 12) {
-      const f = h("input", { class: "dz-filter", type: "search", placeholder: "Filter definitions", "aria-label": "Filter definitions" });
-      const empty = h("p", { class: "muted small", hidden: "" }, "No definition matches.");
-      f.addEventListener("input", () => {
-        const q = f.value.trim().toLowerCase(); let n = 0;
-        rows.forEach((r) => { const ok = !q || r.textContent.toLowerCase().includes(q); r.hidden = !ok; if (ok) n++; });
-        empty.hidden = n > 0;
-      });
-      box.append(f, empty);
-    }
-    box.append(h("dl", { class: "dz-defs" }, rows));
-    return box;
-  }
-
-  /* live search */
-  const looksLikeQuestion = (q) => /\?\s*$/.test(q) || /^(what|why|how|when|where|who|which|does|do|is|are|can|should|explain|tell|describe)\b/i.test(q) || q.split(/\s+/).length >= 5;
-  input.addEventListener("input", () => {
-    clearTimeout(timer);
-    const q = input.value.trim();
-    if (searchCtl) searchCtl.abort();
-    if (q.length < 2) { results.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
-    clear(results).append(state("Searching…")); results.hidden = false; input.setAttribute("aria-expanded", "true");
-    timer = setTimeout(() => runSearch(q), 200);
-  });
-  async function runSearch(q) {
-    lastQ = q; searchCtl = new AbortController();
-    try { drawResults(q, await post("/api/design/search", q, searchCtl.signal)); }
-    catch (e) { if (e.name === "AbortError") return; clear(results).append(state("Search failed: " + e.message, () => runSearch(q), "err"), askButton(q, true)); }
-  }
-  const askButton = (q, primary) => h("button", { type: "button", class: "dz-ask" + (primary ? " primary" : ""), on: { click: () => ask(q) } }, "Ask the project: “" + (q.length > 60 ? q.slice(0, 59) + "…" : q) + "”");
-  function drawResults(q, r) {
-    clear(results);
-    const idx = r.index || [];
-    if (r.mode) el("dz-mode").textContent = "Search mode: " + r.mode;
-    idx.slice(0, 8).forEach((m) => results.append(h("button", { type: "button", class: "dz-hit", on: { click: () => { go(m.id); input.focus(); } } },
-      h("span", {}, m.title), h("span", { class: "m" }, m.group + (m.match === "term" ? " · defines “" + m.term + "”" : "")))));
-    const seen = new Set(idx.map((m) => m.id)), more = ((r.kb && r.kb.sections) || []).map((s) => (typeof s === "string" ? s : s && s.id)).filter((id) => id && titles[id] && !seen.has(id));
-    if (more.length) results.append(h("p", { class: "small muted", style: "padding:4px 8px 0" }, "Also relevant"), ...more.slice(0, 4).map((id) => h("button", { type: "button", class: "dz-hit", on: { click: () => go(id) } }, h("span", {}, titles[id]))));
-    if (!idx.length && !more.length) results.append(h("p", { class: "small muted", style: "padding:6px 8px" }, "No index match."));
-    if (r.message) results.append(h("p", { class: "small muted", style: "padding:2px 8px" }, r.message));
-    results.append(askButton(q, looksLikeQuestion(q) || !idx.length));
-  }
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { results.hidden = true; input.setAttribute("aria-expanded", "false"); }
-    else if (e.key === "ArrowDown") { const b = results.querySelector("button"); if (b) { e.preventDefault(); b.focus(); } }
-    else if (e.key === "Enter") {
-      e.preventDefault(); const q = input.value.trim(); if (q.length < 2) return;
-      const first = results.querySelector(".dz-hit");
-      if (first && !looksLikeQuestion(q) && lastQ === q) first.click(); else ask(q);
-    }
-  });
-  results.addEventListener("keydown", (e) => {
-    const bs = [...results.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
-    if (e.key === "ArrowDown" && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? bs[i - 1] : input).focus(); }
-    else if (e.key === "Escape") { results.hidden = true; input.focus(); }
-  });
-
-  /* ask */
-  let askCtl = null;
-  async function ask(q) {
-    if (askCtl) askCtl.abort(); askCtl = new AbortController();
-    results.hidden = true; current = ""; markNav(); main.dataset.kind = "answer";
-    clear(main).append(h("h2", {}, "Ask the project"), h("p", { class: "muted" }, "“" + q + "”"), state("Thinking…"));
-    try { drawAnswer(q, await post("/api/design/ask", q, askCtl.signal)); }
-    catch (e) { if (e.name !== "AbortError") clear(main).append(h("h2", {}, "Ask the project"), state("Could not get an answer: " + e.message, () => ask(q), "err")); }
-  }
-  function drawAnswer(q, r) {
-    clear(main).append(h("h2", {}, "Ask the project"), h("p", { class: "muted" }, "“" + q + "”"));
-    if (r.answer) {
-      main.append(h("div", { class: "dz-answer" }, paras(r.answer), h("p", { class: "small muted" }, r.llm ? "Written by the language model from the project notes (" + r.mode + " search)." : "Matched passages, no language model (" + r.mode + " search).")));
-    } else main.append(state(r.message || "No answer is available right now. These sections may help."));
-    const srcs = (r.sources || []).map((s) => (typeof s === "string" ? { text: s } : { text: s.source || s.path || s.title || s.id || "", id: s.section_id || s.section || s.id })).filter((s) => s.text).filter((s, i, a) => a.findIndex((t) => t.text === s.text) === i);
-    if (srcs.length) main.append(h("div", {}, h("h3", {}, "Sources"), h("ul", { class: "dz-sources" }, srcs.map((s) => h("li", {}, s.id && titles[s.id] ? secBtn(s.id, s.text) : s.text)))));
-    const secs = (r.sections || []).map((s) => (typeof s === "string" ? { id: s } : s)).filter((s) => s && ID.test(s.id || ""));
-    if (secs.length) main.append(h("div", {}, h("h3", {}, "Related sections"), h("div", { class: "dz-chips" }, secs.slice(0, 10).map((s) => secBtn(s.id, s.title)))));
-    if (!r.answer && !secs.length) main.append(state("Nothing in the design notes matches that question."));
-  }
-
-  /* status + rebuild */
-  async function loadStatus() {
-    try {
-      const s = await getJSON("/api/design/status");
-      el("dz-mode").textContent = "Search: " + ((s.mode || "").includes("vector") ? "meaning + keyword (Milvus)" : "keyword only") + " · " + s.sections + " sections" + (s.reindexing ? " · rebuilding…" : "");
-      return s;
-    } catch { el("dz-mode").textContent = "Search mode: unknown"; return null; }
-  }
-  el("dz-rebuild").addEventListener("click", async () => {
-    const b = el("dz-rebuild"); b.disabled = true; b.textContent = "Rebuilding…";
-    try {
-      const r = await getJSON("/api/design/reindex", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      el("dz-mode").textContent = r.message || "Rebuild started.";
-      for (let i = 0; i < 40; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const s = await loadStatus(); if (!s || !s.reindexing) break; }
-    } catch (e) { el("dz-mode").textContent = "Rebuild failed: " + e.message; }
-    b.disabled = false; b.textContent = "Rebuild index";
-  });
-
-  window.addEventListener("hashchange", route);
-  route();
-})();
 </script>
 </body>
 </html>

@@ -255,10 +255,33 @@ class TestRoutes(DesignCase):
             self.assertNotIn(str(design.DESIGN_DIR), self.call("GET", path)[2].decode())
 
 
+class TestPageRoutes(TestRoutes):
+    """/design is its own page; the tracker page no longer carries the design UI."""
+
+    def test_design_page_is_served_at_its_own_route(self):
+        st, h, body = self.call("GET", "/design")
+        self.assertEqual(st, 200)
+        self.assertIn("text/html", h["Content-Type"])
+        text = body.decode()
+        self.assertIn("Design &amp; definitions", text)
+        self.assertIn('id="dz-q"', text)
+        self.assertNotIn("Sync from GitHub", text)
+
+    def test_tracker_page_is_progress_only_and_links_to_design(self):
+        text = self.call("GET", "/tracker")[2].decode()
+        self.assertNotIn('id="dz-q"', text)
+        self.assertNotIn("view-design", text)
+        self.assertIn('href="/design"', text)
+        self.assertIn('location.replace("/design"', text)  # old /tracker#design links still work
+
+    def test_home_links_to_design(self):
+        self.assertIn('href="/design"', self.call("GET", "/")[2].decode())
+
+
 class TestPage(unittest.TestCase):
     def test_script_parses_and_has_no_data_innerhtml(self):
         import re, shutil, subprocess
-        html = (HERE.parent / "static" / "tracker.html").read_text()
+        html = (HERE.parent / "static" / "design.html").read_text()
         script = re.findall(r"<script>(.*?)</script>", html, re.S)[-1]
         self.assertIn("/design/diagram", script)
         node = shutil.which("node")
