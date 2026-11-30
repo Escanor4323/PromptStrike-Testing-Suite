@@ -112,6 +112,7 @@ Tests use stub servers on random local ports and never contact a real model.
   `TRACKER_REPO=owner/name`. Names shown for GitHub logins come from `PEOPLE` in `tracker.py`; add or override them
   with a `"people": {"login": "Name"}` object in `config.json`. Run `python3 tracker/tracker.py doctor` to check all
   three; a failed sync prints the same next step. Redis is optional: without it the tracker keeps its disk copy.
+- **Branch graph:** `GET /api/branches[?all=1]` (branches, their pull requests, ahead/behind and file totals from `gh`, cached 5 minutes in `tracker/branches-cache.json`; `POST /api/branches/refresh` forces a fresh read) and `GET /api/branches/summary?name=<branch>` (2 to 4 sentences from the local Ollama model `TRACKER_LLM_MODEL`, default `qwen2.5:3b`, built from PR title, commit subjects and file paths only; falls back to a deterministic summary when Ollama is down; cached in `tracker/branches-summaries.json`). Code: `tracker/branches.py`.
 - **Design & definitions:** its own page, `/design` (deep link `/design#<section-id>`; old `/tracker#design` links redirect),
   explains how PromptStrike is built and run: the architecture, process, history and terms, with a diagram per section. Content is
   `tracker/design/sections/<id>.json` plus `tracker/design/diagrams/<id>.svg`; `tracker/design.py` reads it. Typing in

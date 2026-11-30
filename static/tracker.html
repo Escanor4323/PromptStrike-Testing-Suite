@@ -126,13 +126,71 @@ th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: non
 .workchips { display: flex; flex-wrap: wrap; gap: 8px; }
 .workchips span { font-size: 13px; }
 .prs a { font-family: var(--mono); font-size: 12px; } .prs { font-size: 12px; color: var(--ink-muted); }
+
+/* branches: node-link tree, main at the root, state groups, one node per branch, commits on demand */
+#branches { --b-open: var(--t11); --b-draft: var(--t1); --b-merged: var(--closed); --b-closed: var(--accent); --b-nopr: var(--ink-muted); --b-stale: var(--waiting); }
+.br-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.br-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.br-chips button { height: 28px; padding: 0 10px; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+.br-chips button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.br-chips button[aria-pressed="false"] { color: var(--ink-muted); }
+.br-all { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+#br-q { height: 32px; border: 1px solid var(--border-control); border-radius: 4px; background: var(--surface); color: var(--ink); padding: 0 8px; width: 180px; max-width: 100%; }
+.br-scroll { position: relative; overflow: auto; max-height: min(70vh, 720px); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overscroll-behavior: contain; }
+#br-svg { display: block; }
+#br-svg[hidden] { display: none; }
+.br-state { padding: 28px 8px; text-align: center; color: var(--ink-muted); display: grid; gap: 8px; justify-items: center; }
+.br-state[hidden] { display: none; }
+.tn { cursor: pointer; }
+.tn.k-root, .tn.k-commit { cursor: default; }
+.tn:focus { outline: none; }
+.tn .hit { fill: transparent; stroke: none; pointer-events: all; }
+.tn:hover .hit { fill: var(--surface-rail); }
+.tn:focus-visible .hit { fill: var(--surface-rail); stroke: var(--ink); stroke-width: 2; }
+.tn > *:not(.hit) { pointer-events: none; }
+.tn.dim, .tbadge.dim { opacity: .22; }
+#br-svg.fx .tn:not(.hl), #br-svg.fx .tbadge:not(.hl), #br-svg.fx .tl:not(.hl) { opacity: .3; }
+.tl { fill: none; stroke: var(--border-control); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tl.hl { stroke: var(--ink); stroke-width: 2.6; }
+.bl-line { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+.bl-fill { fill: var(--c); stroke: none; }
+.bl-ring { fill: var(--surface); stroke: var(--c); stroke-width: 2; }
+.bl-name { font: 600 12px var(--sans); fill: var(--ink); }
+.bl-group { font: 600 13px var(--sans); fill: var(--ink); }
+.bl-sub { font: 11px var(--sans); fill: var(--ink-muted); }
+.bl-commit { font: 12px var(--sans); fill: var(--ink); }
+.bl-date { font: 11px var(--sans); fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.tbadge { cursor: pointer; }
+.tbadge text { font: 600 11px var(--sans); fill: var(--c); text-decoration: underline; }
+.tbadge rect { fill: transparent; stroke: none; }
+.tbadge:focus { outline: none; }
+.tbadge:focus-visible rect { stroke: var(--ink); stroke-width: 2; }
+.st-open-pr { --c: var(--b-open); } .st-draft-pr { --c: var(--b-draft); } .st-merged { --c: var(--b-merged); }
+.st-closed { --c: var(--b-closed); } .st-no-pr { --c: var(--b-nopr); } .st-stale { --c: var(--b-stale); }
+.br-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-muted); }
+.br-legend span { display: inline-flex; gap: 6px; align-items: center; }
+.br-warn summary { cursor: pointer; font-size: 12px; color: var(--ink-muted); }
+.br-warn ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--ink-muted); }
+.btip { max-width: 340px; min-width: 240px; }
+.btip .bt-name { font-weight: 600; font-size: 13px; line-height: 17px; word-break: break-all; opacity: 1; margin: 0 0 2px; display: block; }
+.btip .bt-row { display: block; opacity: .9; font-style: normal; margin: 0; }
+.btip .bt-state { font-weight: 700; }
+.btip .bt-sum { display: block; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(128,128,128,.5); font-style: normal; opacity: 1; }
+.btip .bt-sum:empty { display: none; }
+.btip .bt-sum b { display: block; font-size: 11px; opacity: .8; margin-bottom: 2px; }
+.btip .bt-note { display: block; font-style: normal; font-size: 11px; opacity: .7; margin-top: 3px; }
+.btip .bt-files { display: block; font-family: var(--mono); font-size: 11px; opacity: .85; margin-top: 3px; word-break: break-all; white-space: pre-wrap; }
+.btip button.bt-retry { height: 22px; padding: 0 8px; font-size: 12px; background: transparent; color: inherit; border-color: currentColor; margin-left: 6px; }
+.bt-pulse { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .6; margin-right: 6px; }
+@media (prefers-reduced-motion: no-preference) { .bt-pulse { animation: btp 1s ease-in-out infinite; } @keyframes btp { 50% { opacity: .15; } } }
+@media (max-width: 560px) { #br-q { width: 100%; } .br-bar > * { max-width: 100%; } }
 </style>
 </head>
 <body>
 <div class="page">
   <header>
     <div>
-      <p class="small"><a href="/">← Home</a> · <a href="/design">Design &amp; definitions</a></p>
+      <p class="small"><a href="/">← Home</a> · <a href="/design">Design &amp; definitions</a> · <a href="#branches">Branches</a></p>
       <h1>PromptStrike Tracker</h1>
       <p><span class="now" id="today">Loading…</span> <span class="muted" id="sub"></span></p>
     </div>
@@ -174,6 +232,25 @@ th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: non
     </div>
   </section>
 
+  <section id="branches" aria-labelledby="br-h">
+    <div class="sechead"><h2 id="br-h">Branches</h2><p class="small muted">Everything grows from main. Branches are grouped by state, newest activity first. Click a group or branch to expand it; hover or focus a branch for details; the PR number opens the pull request.</p></div>
+    <div class="br-bar">
+      <div class="br-chips" id="br-chips" role="group" aria-label="Filter branches by state"></div>
+      <label class="br-all"><input type="checkbox" id="br-all"> All branches</label>
+      <input type="search" id="br-q" placeholder="Search branches" aria-label="Search branches by name, author or PR title">
+      <button type="button" id="br-refresh">Refresh</button>
+      <span class="small muted" id="br-meta" aria-live="polite"></span>
+    </div>
+    <p class="small err" id="br-err" role="alert" hidden></p>
+    <p class="small muted" id="br-note" hidden></p>
+    <div class="br-scroll" id="br-scroll" role="group" aria-label="Branch graph">
+      <svg id="br-svg" role="group" aria-label="Branch tree" hidden></svg>
+      <div class="br-state" id="br-state">Loading branches…</div>
+    </div>
+    <div class="br-legend" id="br-legend"></div>
+    <details class="br-warn" id="br-warn" hidden><summary id="br-warn-n"></summary><ul id="br-warn-l"></ul></details>
+  </section>
+
   <section>
     <div class="sechead"><h2>Where the work stands</h2><p class="small muted">Band width = number of issues. Hover a band for its count.</p></div>
     <div class="flows">
@@ -194,6 +271,7 @@ th { font-size: 12px; color: var(--ink-muted); font-weight: 600; border-top: non
   </section>
 </div>
 <div class="tip" id="tip" hidden></div>
+<div class="tip btip" id="btip" role="tooltip" hidden></div>
 <script>
 const $ = (id) => document.getElementById(id);
 const C = { closed: "var(--closed)", merged: "var(--merged)", waiting: "var(--waiting)", open: "var(--open)" };
@@ -408,6 +486,344 @@ load();
 setInterval(load, 30000);
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => VIEW && flows(VIEW.state.items, VIEW.config.required), 150); });
+</script>
+<script id="branch-layout">
+/* ---------- branch tree: pure layout (no DOM) ---------- */
+const BT = { X0: 20, COL: 28, ROW: 38, ROW_C: 22, HEAD: 30, HEAD_C: 24, COMMIT: 22, BADGE_X: 300, DATE_X: 390, MIN_W: 560, MAX_COMMITS: 30, R: 8, PAD: 6, COMPACT_OVER: 30 };
+const BG_ORDER = ["open-pr", "draft-pr", "merged", "closed", "no-pr", "stale"];
+const BG_WORD = { "open-pr": "Open PR", "draft-pr": "Draft PR", "merged": "Merged", "closed": "Closed, not merged", "no-pr": "No PR", "stale": "Stale" };
+const BT_GROUPS = [
+  { key: "open-pr", label: "Open PRs", state: "open-pr" }, { key: "draft-pr", label: "Draft PRs", state: "draft-pr" },
+  { key: "nopr", label: "No PR / stale", state: "no-pr" }, { key: "merged", label: "Merged", state: "merged" }, { key: "closed", label: "Closed", state: "closed" },
+];
+const BT_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function bgTime(s) { const t = s ? Date.parse(s) : NaN; return Number.isFinite(t) ? t : null; }
+function bgFirst(...xs) { for (const x of xs) if (x !== null && x !== undefined) return x; return null; }
+function bgMidTrunc(s, n) {
+  s = String(s == null ? "" : s);
+  if (s.length <= n) return s;
+  const k = n - 1, a = Math.ceil(k * 0.6);
+  return s.slice(0, a) + "…" + s.slice(s.length - (k - a));
+}
+function btDate(ms, now) {
+  if (ms === null || ms === undefined) return "no date";
+  const d = new Date(ms), cur = new Date(now).getFullYear();
+  return BT_MON[d.getMonth()] + " " + d.getDate() + (d.getFullYear() === cur ? "" : " " + d.getFullYear());
+}
+function btGroupKey(state) { return state === "open-pr" || state === "draft-pr" || state === "merged" || state === "closed" ? state : "nopr"; }
+/* last activity: merged_at for merged branches, else the last commit */
+function btActivity(b) {
+  const last = bgTime(b.last_commit_date), merged = bgTime(b.pr && b.pr.merged_at);
+  return b.state === "merged" ? bgFirst(merged, last, bgTime(b.first_commit_date)) : bgFirst(last, bgTime(b.first_commit_date), merged);
+}
+function btSortBranches(list) {
+  const a = (b) => bgFirst(btActivity(b), -Infinity);
+  return [...list].sort((x, y) => a(y) - a(x) || String(x.name).localeCompare(String(y.name)));
+}
+function btSub(b, dateText) {
+  const pr = b.pr && b.pr.number ? "PR #" + b.pr.number : BG_WORD[b.state] || b.state;
+  return [pr, b.author || (b.pr && b.pr.author), dateText].filter(Boolean).join(" · ");
+}
+function btCommits(b) {
+  const list = (Array.isArray(b.commits) ? b.commits : []).map((c) => ({ c, t: bgTime(c.date) }));
+  list.sort((x, y) => bgFirst(x.t, 0) - bgFirst(y.t, 0));
+  return list.slice(-BT.MAX_COMMITS);
+}
+function btElbow(px, py, cx, cy) {
+  const R = BT.R;
+  return `M${px} ${py + 6}V${cy - R}Q${px} ${cy} ${px + R} ${cy}H${cx - 7}`;
+}
+/* data: /api/branches payload; o: { width, now, groupShown(key), groupOpen(key), branchOpen(name) } */
+function treeLayout(data, o) {
+  const now = o.now, rows = data.branches || [], yes = () => true;
+  const shown = o.groupShown || yes, gOpen = o.groupOpen || yes, bOpen = o.branchOpen || (() => false);
+  const groups = BT_GROUPS.map((g) => ({ g, items: btSortBranches(rows.filter((b) => btGroupKey(b.state) === g.key)) })).filter((x) => x.items.length && shown(x.g.key));
+  const leaves = groups.reduce((n, x) => n + (gOpen(x.g.key) ? x.items.length : 0), 0), compact = leaves > BT.COMPACT_OVER;
+  const nodes = [], links = [], byId = {};
+  let cursor = BT.PAD;
+  const add = (n, h, parent) => {
+    n.y = cursor + h / 2; n.h = h; cursor += h; n.parent = parent ? parent.id : null; n.path = parent ? [...parent.path, n.id] : [n.id];
+    nodes.push(n); byId[n.id] = n;
+    if (parent) links.push({ id: "l:" + n.id, to: n.id, d: btElbow(parent.x, parent.y, n.x, n.y) });
+    return n;
+  };
+  const root = add({ id: "root", kind: "root", x: BT.X0, label: data.base || "main", sub: data.main && data.main.sha ? data.main.sha.slice(0, 7) : "", dateText: btDate(bgTime(data.main && data.main.date), now), state: "root" }, compact ? BT.HEAD_C : BT.HEAD, null);
+  for (const { g, items } of groups) {
+    const open = !!gOpen(g.key), act = Math.max(...items.map((b) => bgFirst(btActivity(b), -Infinity)));
+    const gn = add({ id: "g:" + g.key, kind: "group", x: BT.X0 + BT.COL, label: `${g.label} (${items.length})`, sub: "", dateText: btDate(Number.isFinite(act) ? act : null, now), state: g.state, open, count: items.length, key: g.key }, compact ? BT.HEAD_C : BT.HEAD, root);
+    if (!open) continue;
+    for (const b of items) {
+      const dt = btDate(btActivity(b), now), cm = btCommits(b), isOpen = !!bOpen(b.name) && cm.length > 0;
+      const bn = add({ id: "b:" + b.name, kind: "branch", x: BT.X0 + 2 * BT.COL, label: bgMidTrunc(b.name, 26), sub: btSub(b, dt), dateText: dt, state: b.state, b, open: isOpen, expandable: cm.length > 0, prNumber: b.pr && b.pr.number ? b.pr.number : null, url: (b.pr && b.pr.url) || "" }, compact ? BT.ROW_C : BT.ROW, gn);
+      if (isOpen) cm.forEach(({ c, t }, i) => add({ id: `c:${b.name}:${i}`, kind: "commit", x: BT.X0 + 3 * BT.COL, label: bgMidTrunc(c.subject || "(no message)", 38), full: c.subject || "", sub: "", dateText: btDate(t, now), extra: c.sha ? String(c.sha).slice(0, 7) : "", state: b.state }, BT.COMMIT, bn));
+    }
+  }
+  return { W: Math.max(BT.MIN_W, Math.round(o.width || 0)), H: cursor + BT.PAD, compact, nodes, links };
+}
+</script>
+<script id="branch-ui">
+/* ---------- branch tree: rendering, toggles, tooltip (textContent only) ---------- */
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const S = { data: null, all: false, q: "", seq: 0, hover: null, summaries: new Map(), lastW: 0, hidden: new Set(), open: new Set(["open-pr", "draft-pr", "nopr"]), exp: new Set(), nodes: {} };
+  const g$ = (id) => document.getElementById(id);
+  function sv(tag, attrs, kids) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+    for (const c of kids || []) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    return e;
+  }
+  function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  const fdate = (t) => (t === null || t === undefined ? "unknown" : new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }));
+  const safeUrl = (u) => (typeof u === "string" && /^https?:\/\//i.test(u) ? u : "");
+  const bText = (b) => `${b.name} ${b.author || ""} ${(b.pr && b.pr.title) || ""} ${(b.pr && b.pr.number) || ""}`.toLowerCase();
+
+  /* marker shape per state, so colour is never the only cue */
+  function marker(state, cx, cy) {
+    if (state === "open-pr") return sv("circle", { class: "bl-ring", cx, cy, r: 5 });
+    if (state === "draft-pr") return sv("circle", { class: "bl-ring", cx, cy, r: 5, "stroke-dasharray": "2 2" });
+    if (state === "merged") return sv("circle", { class: "bl-fill", cx, cy, r: 4.5 });
+    if (state === "closed") return sv("path", { class: "bl-line", d: `M${cx - 4} ${cy - 4}L${cx + 4} ${cy + 4}M${cx + 4} ${cy - 4}L${cx - 4} ${cy + 4}`, "stroke-width": 2.2 });
+    if (state === "no-pr") return sv("rect", { class: "bl-ring", x: cx - 4, y: cy - 4, width: 8, height: 8, "stroke-width": 1.6 });
+    return sv("path", { class: "bl-ring", d: `M${cx} ${cy - 5}L${cx + 5} ${cy + 4}L${cx - 5} ${cy + 4}Z`, "stroke-width": 1.6 });
+  }
+  function nodeMark(n) {
+    if (n.kind === "root") return sv("g", {}, [sv("circle", { cx: n.x, cy: n.y, r: 8, fill: "var(--ink)" }), sv("circle", { cx: n.x, cy: n.y, r: 3, fill: "var(--surface)" })]);
+    if (n.kind === "commit") return sv("circle", { class: "bl-fill", cx: n.x, cy: n.y, r: 2.8 });
+    return marker(n.state, n.x, n.y);
+  }
+  function textEl(cls, x, y, s, extra) { return sv("text", Object.assign({ class: cls, x, y }, extra || {}), [s]); }
+  function nodeText(g, n, lay) {
+    const lx = n.x + 14, compact = lay.compact;
+    if (n.kind === "branch") {
+      g.appendChild(textEl("bl-name", lx, compact ? n.y + 4 : n.y - 2, n.label));
+      if (compact) g.appendChild(textEl("bl-date", BT.DATE_X, n.y + 4, n.dateText));
+      else g.appendChild(textEl("bl-sub", lx, n.y + 12, n.sub));
+      if (n.expandable) g.appendChild(textEl("bl-group", BT.BADGE_X + 50, compact ? n.y + 4 : n.y - 2, n.open ? "▾" : "▸"));
+      return;
+    }
+    const cls = n.kind === "commit" ? "bl-commit" : n.kind === "group" ? "bl-group" : "bl-name";
+    const label = n.kind === "group" ? (n.open ? "▾ " : "▸ ") + n.label : n.label;
+    const t = sv("text", { class: cls, x: lx, y: n.y + 4 }, [label]);
+    if (n.sub) t.appendChild(sv("tspan", { class: "bl-sub", dx: 8 }, [n.sub]));
+    g.appendChild(t);
+    g.appendChild(textEl("bl-date", BT.DATE_X, n.y + 4, n.dateText + (n.extra ? " · " + n.extra : "")));
+  }
+  function ariaFor(n) {
+    if (n.kind === "group") return `${n.label}, newest ${n.dateText}, ${n.open ? "expanded" : "collapsed"}`;
+    const b = n.b, pr = b.pr ? `, PR ${b.pr.number}${b.pr.title ? " " + b.pr.title : ""}` : "";
+    return `${b.name}, ${BG_WORD[b.state] || b.state}${pr}, ${b.ahead_by || 0} ahead, ${b.behind_by || 0} behind${b.author ? ", by " + b.author : ""}, last activity ${n.dateText}`;
+  }
+  function nodeRow(n, lay) {
+    const act = n.kind === "group" || n.kind === "branch";
+    const g = sv("g", { class: `tn k-${n.kind} st-${n.state}`, "data-id": n.id });
+    g.appendChild(sv("rect", { class: "hit", x: 0, y: n.y - n.h / 2, width: lay.W, height: n.h }));
+    g.appendChild(nodeMark(n)); nodeText(g, n, lay);
+    if (n.kind === "commit") g.appendChild(sv("title", {}, [n.full]));
+    if (act) {
+      g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", ariaFor(n));
+      if (n.kind === "group" || n.expandable) g.setAttribute("aria-expanded", String(n.open));
+    }
+    g.__n = n; g.__b = n.b || null; g.__text = n.b ? bText(n.b) : "";
+    return g;
+  }
+  function badge(n, lay) {
+    const url = safeUrl(n.url);
+    if (!url || !n.prNumber) return null;
+    const y = lay.compact ? n.y + 4 : n.y - 2, txt = "#" + n.prNumber;
+    const a = sv("a", { class: `tbadge st-${n.state}`, href: url, target: "_blank", rel: "noopener noreferrer", "data-id": n.id, "aria-label": `Open pull request ${txt} in a new tab` });
+    a.appendChild(sv("rect", { x: BT.BADGE_X - 4, y: y - 12, width: 54, height: 18 }));
+    a.appendChild(textEl("", BT.BADGE_X, y, txt));
+    return a;
+  }
+  function vis(on) { g$("br-svg").toggleAttribute("hidden", !on); }
+  function groupHasMatch(rows, key, q) { return rows.some((b) => btGroupKey(b.state) === key && bText(b).includes(q)); }
+  function draw(focusId) {
+    hideNow();
+    const d = S.data, svg = g$("br-svg"), box = g$("br-scroll"), state = g$("br-state"), rows = (d && d.branches) || [];
+    if (!rows.length) { vis(false); state.hidden = false; state.replaceChildren(h("p", "", "No branches to show yet."), h("p", "small", "Open pull requests and recent branches will appear here.")); return; }
+    const q = S.q.trim().toLowerCase();
+    const lay = treeLayout(d, { width: box.clientWidth, now: Date.now(), groupShown: (k) => !S.hidden.has(k), groupOpen: (k) => S.open.has(k) || (!!q && groupHasMatch(rows, k, q)), branchOpen: (n) => S.exp.has(n) });
+    S.lastW = box.clientWidth; S.nodes = {};
+    state.hidden = true; vis(true); svg.replaceChildren();
+    svg.setAttribute("width", lay.W); svg.setAttribute("height", lay.H); svg.setAttribute("viewBox", `0 0 ${lay.W} ${lay.H}`);
+    const lg = sv("g", { "aria-hidden": "true" }), rg = sv("g", {}), bg = sv("g", {});
+    for (const l of lay.links) lg.appendChild(sv("path", { class: "tl", d: l.d, "data-id": l.id }));
+    for (const n of lay.nodes) { S.nodes[n.id] = n; const g = nodeRow(n, lay); bind(g); rg.appendChild(g); const a = badge(n, lay); if (a) bg.appendChild(a); }
+    svg.append(lg, rg, bg); S.lg = lg;
+    applySearch();
+    if (focusId) for (const g of svg.querySelectorAll(".tn")) if (g.__n.id === focusId) { g.focus({ preventScroll: true }); break; }
+  }
+  function applySearch() {
+    const q = S.q.trim().toLowerCase(), svg = g$("br-svg");
+    svg.querySelectorAll(".tn.k-branch").forEach((g) => g.classList.toggle("dim", !!q && !g.__text.includes(q)));
+    svg.querySelectorAll(".tbadge").forEach((a) => { const n = S.nodes[a.getAttribute("data-id")]; a.classList.toggle("dim", !!q && !!n && !bText(n.b).includes(q)); });
+  }
+  function highlight(n) {
+    const svg = g$("br-svg"), ids = new Set(n.path); svg.classList.add("fx");
+    svg.querySelectorAll("[data-id]").forEach((el) => {
+      const id = el.getAttribute("data-id"), on = ids.has(id) || (id.startsWith("l:") && ids.has(id.slice(2)));
+      el.classList.toggle("hl", on); if (on && id.startsWith("l:")) S.lg.appendChild(el);
+    });
+  }
+  function unhighlight() { const svg = g$("br-svg"); svg.classList.remove("fx"); svg.querySelectorAll(".hl").forEach((el) => el.classList.remove("hl")); }
+  function toggle(set, key, id) { if (set.has(key)) set.delete(key); else set.add(key); draw(id); }
+  function activate(g) {
+    const n = g.__n;
+    if (n.kind === "group") toggle(S.open, n.key, n.id);
+    else if (n.kind === "branch") { if (n.expandable) toggle(S.exp, n.b.name, n.id); else g.focus(); }
+  }
+  function chips() {
+    const box = g$("br-chips"); box.replaceChildren();
+    const rows = (S.data && S.data.branches) || [];
+    for (const g of BT_GROUPS) {
+      const b = h("button", "", g.label + " "); b.type = "button";
+      b.appendChild(h("span", "muted num", String(rows.filter((r) => btGroupKey(r.state) === g.key).length)));
+      b.setAttribute("aria-pressed", String(!S.hidden.has(g.key)));
+      b.setAttribute("aria-label", `${S.hidden.has(g.key) ? "Show" : "Hide"} ${g.label}`);
+      b.addEventListener("click", () => { if (S.hidden.has(g.key)) S.hidden.delete(g.key); else S.hidden.add(g.key); chips(); draw(); });
+      box.appendChild(b);
+    }
+  }
+  function legend() {
+    const box = g$("br-legend"); box.replaceChildren();
+    for (const st of BG_ORDER) {
+      const svg = sv("svg", { width: 16, height: 14, viewBox: "0 0 16 14", class: "st-" + st, "aria-hidden": "true" }, [marker(st, 8, 7)]);
+      const s = h("span", ""); s.appendChild(svg); s.appendChild(document.createTextNode(BG_WORD[st])); box.appendChild(s);
+    }
+    box.appendChild(h("span", "", "Click a group or branch to expand it. Hover a branch for details."));
+  }
+
+  /* ---------- tooltip + lazy summary ---------- */
+  const tip = () => g$("btip");
+  let hideTimer = 0, sumTimer = 0, sumAbort = null, pos = { x: 0, y: 0, follow: true };
+  const data_base = () => (S.data && S.data.base) || "main";
+  function place() {
+    const t = tip(), w = t.offsetWidth, hgt = t.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    let x = pos.x + 14, y = pos.y + 16;
+    if (x + w > vw - 8) x = Math.max(8, pos.x - w - 14);
+    if (y + hgt > vh - 8) y = Math.max(8, pos.y - hgt - 12);
+    t.style.left = Math.min(Math.max(8, x), Math.max(8, vw - w - 8)) + "px"; t.style.top = Math.max(8, y) + "px";
+  }
+  const row = (cls, text) => h("span", cls, text);
+  function stateRow(b) {
+    const r = h("span", "bt-row");
+    r.appendChild(h("span", "bt-state", BG_WORD[b.state] || b.state));
+    if (b.pr) r.appendChild(document.createTextNode(` · PR #${b.pr.number}${b.pr.title ? " " + b.pr.title : ""}${b.pr.review && b.pr.review !== "none" ? " (" + b.pr.review.replace("_", " ") + ")" : ""}`));
+    return r;
+  }
+  function buildTip(b) {
+    const t = tip(); t.replaceChildren();
+    t.appendChild(row("bt-name", b.name)); t.appendChild(stateRow(b));
+    t.appendChild(row("bt-row", `Author: ${(b.pr && b.pr.author) || b.author || "unknown"}`));
+    t.appendChild(row("bt-row", `${b.ahead_by || 0} commit${b.ahead_by === 1 ? "" : "s"} ahead, ${b.behind_by || 0} behind ${data_base()}`));
+    t.appendChild(row("bt-row", `${b.files_changed || 0} files · +${b.additions || 0} −${b.deletions || 0}`));
+    t.appendChild(row("bt-row", `Last commit: ${fdate(bgTime(b.last_commit_date))}`));
+    const sum = h("span", "bt-sum"); sum.id = "bt-sum"; t.appendChild(sum);
+    t.hidden = false;
+  }
+  const sumKey = (b) => b.name + "@" + b.sha;
+  function showSummary(b, res) {
+    const sum = g$("bt-sum"); if (!sum) return;
+    sum.replaceChildren(h("b", "", "What is being done"), document.createTextNode(res.summary || "No summary available."));
+    if (res.files && res.files.length) sum.appendChild(h("span", "bt-files", res.files.slice(0, 4).join("\n") + (res.files.length > 4 ? `\n+${res.files.length - 4} more` : "")));
+    sum.appendChild(h("span", "bt-note", res.mode === "llm" ? `Summary by ${res.model || "a model"}` : "Extract from commit messages (no model answered)"));
+    place();
+  }
+  function showPending() {
+    const sum = g$("bt-sum"); if (!sum) return;
+    sum.replaceChildren(h("b", "", "What is being done"), h("span", "bt-pulse"), document.createTextNode("Summarizing…")); place();
+  }
+  function showFailed(b) {
+    const sum = g$("bt-sum"); if (!sum) return;
+    const btn = h("button", "bt-retry", "Retry"); btn.type = "button";
+    btn.addEventListener("click", () => fetchSummary(b));
+    sum.replaceChildren(h("b", "", "What is being done"), document.createTextNode("Summary unavailable"), btn);
+    tip().style.pointerEvents = "auto"; pos.follow = false; place();
+  }
+  async function fetchSummary(b) {
+    const key = sumKey(b), hit = S.summaries.get(key);
+    if (hit) return showSummary(b, hit);
+    if (sumAbort) sumAbort.abort();
+    sumAbort = new AbortController(); const mine = sumAbort; showPending();
+    try {
+      const r = await fetch("/api/branches/summary?name=" + encodeURIComponent(b.name), { signal: mine.signal });
+      const body = await r.json(); if (!r.ok) throw new Error("bad");
+      S.summaries.set(key, body); if (S.hover === b) showSummary(b, body);
+    } catch (e) { if (!mine.signal.aborted && S.hover === b) showFailed(b); }
+  }
+  function enter(g, x, y) {
+    clearTimeout(hideTimer); clearTimeout(sumTimer);
+    const b = g.__b; if (S.hover === b && !tip().hidden) return;
+    if (sumAbort) sumAbort.abort();
+    S.hover = b; pos = { x, y, follow: true }; tip().style.pointerEvents = "none";
+    buildTip(b); place();
+    const hit = S.summaries.get(sumKey(b));
+    if (hit) showSummary(b, hit); else sumTimer = setTimeout(() => fetchSummary(b), 250);
+  }
+  function hideNow() { clearTimeout(sumTimer); if (sumAbort) { sumAbort.abort(); sumAbort = null; } S.hover = null; tip().hidden = true; tip().style.pointerEvents = "none"; }
+  function leave() { clearTimeout(sumTimer); if (sumAbort) { sumAbort.abort(); sumAbort = null; } hideTimer = setTimeout(hideNow, tip().style.pointerEvents === "auto" ? 250 : 0); }
+  function move(g, dir) {
+    const all = [...g$("br-svg").querySelectorAll(".tn[tabindex]")], i = all.indexOf(g), nx = all[i + dir];
+    if (nx) nx.focus();
+  }
+  function bind(g) {
+    const n = g.__n, isB = n.kind === "branch";
+    g.addEventListener("click", () => activate(g));
+    if (isB) {
+      g.addEventListener("mouseenter", (e) => { highlight(n); enter(g, e.clientX, e.clientY); });
+      g.addEventListener("mousemove", (e) => { if (pos.follow && !tip().hidden) { pos.x = e.clientX; pos.y = e.clientY; place(); } });
+      g.addEventListener("mouseleave", () => { if (document.activeElement !== g) unhighlight(); leave(); });
+      g.addEventListener("focus", () => { highlight(n); const r = g.getBoundingClientRect(); enter(g, Math.max(r.left, 8) + 120, r.top + r.height / 2); });
+      g.addEventListener("blur", () => { unhighlight(); leave(); });
+    }
+    if (g.hasAttribute("tabindex")) g.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(g); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); move(g, 1); } else if (e.key === "ArrowUp") { e.preventDefault(); move(g, -1); }
+      else if (e.key === "r" && isB && S.hover === g.__b && g$("bt-sum") && /unavailable/.test(g$("bt-sum").textContent)) fetchSummary(g.__b);
+    });
+  }
+  tip().addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  tip().addEventListener("mouseleave", () => { hideTimer = setTimeout(hideNow, 120); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tip().hidden) hideNow(); });
+
+  /* ---------- loading ---------- */
+  function setState(msg, retry) {
+    const st = g$("br-state"); st.hidden = false; vis(false);
+    st.replaceChildren(h("p", "", msg));
+    if (retry) { const b = h("button", "", "Try again"); b.type = "button"; b.addEventListener("click", () => load(false)); st.appendChild(b); }
+  }
+  function meta(d) {
+    const when = d.generated_at ? new Date(d.generated_at).toLocaleString() : "unknown time";
+    g$("br-meta").textContent = `generated ${when} · ${d.cached ? "cached" : "fresh"}`;
+    const note = g$("br-note"), n = (d.branches || []).length;
+    note.hidden = !d.truncated; note.textContent = d.truncated ? `Showing the ${n} most recent branches.` : "";
+    const w = d.warnings || [], box = g$("br-warn");
+    box.hidden = !w.length; g$("br-warn-n").textContent = `${w.length} warning${w.length === 1 ? "" : "s"}`;
+    g$("br-warn-l").replaceChildren(...w.map((x) => h("li", "", typeof x === "string" ? x : (x && x.message) || JSON.stringify(x))));
+  }
+  async function load(refresh) {
+    const mine = ++S.seq, btn = g$("br-refresh"), had = !!S.data;
+    btn.disabled = true; btn.textContent = refresh ? "Refreshing…" : "Refresh"; g$("br-err").hidden = true;
+    if (!had) setState("Loading branches…", false);
+    try {
+      const r = await fetch(refresh ? "/api/branches/refresh" : "/api/branches" + (S.all ? "?all=1" : ""), refresh ? { method: "POST" } : undefined);
+      const body = await r.json();
+      if (!r.ok) throw new Error((body.error && (body.error.message || body.error)) || r.status);
+      if (mine !== S.seq) return;
+      S.data = body; meta(body); chips(); draw();
+    } catch (e) {
+      if (mine !== S.seq) return;
+      const m = "Could not load branches: " + e.message;
+      if (had) { g$("br-err").textContent = m; g$("br-err").hidden = false; } else setState(m, true);
+    } finally { if (mine === S.seq) { btn.disabled = false; btn.textContent = "Refresh"; } }
+  }
+  g$("br-refresh").addEventListener("click", () => load(true));
+  g$("br-all").addEventListener("change", (e) => { S.all = e.target.checked; S.data = null; load(false); });
+  g$("br-q").addEventListener("input", (e) => { S.q = e.target.value; draw(); });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S.data && Math.abs(g$("br-scroll").clientWidth - S.lastW) > 8) draw(); }, 150); });
+  legend(); chips(); load(false);
+})();
 </script>
 </body>
 </html>

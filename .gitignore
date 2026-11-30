@@ -12,3 +12,5 @@ tracker/state.json
 tracker/*.tmp
 tracker/STATUS.md
 tracker/design/.index/
+tracker/branches-cache.json
+tracker/branches-summaries.json

@@ -36,6 +36,7 @@ sys.path.insert(0, str(HERE))
 import kv  # noqa: E402  (shared Redis helper, standard library only)
 import tracker.tracker as tracker  # noqa: E402
 import tracker.design as design  # noqa: E402
+import tracker.branches as branches  # noqa: E402
 REPO = HERE
 # The PromptStrike checkout under test (for the revision shown in the header).
 PROMPTSTRIKE_DIR = Path(os.environ.get("PROMPTSTRIKE_DIR") or (HERE.parent / "CS4311_PromptStrike_Echo_Fall2026")).expanduser()
@@ -622,12 +623,14 @@ class App:
     def __init__(self, cfg: Config):
         self.cfg, self.store, self.targets = cfg, Store(cfg), Targets(cfg)
 
-    def route(self, method, path, body, ctype):
+    def route(self, method, path, body, ctype, query=""):
         parts = [p for p in path.split("/") if p]
         r = (method, *parts[:2]) if parts[:1] == ["api"] else None
         sid = parts[2] if len(parts) > 2 else ""
         if parts[:2] == ["api", "design"]:
             return design_route(method, parts[2:], body)
+        if parts[:2] == ["api", "branches"]:
+            return branches_route(method, parts[2:], query)
         table = {
             ("GET", "api", "state"): lambda: build_state(self.cfg, self.store),
             ("GET", "api", "targets"): lambda: {"targets": self.targets.snapshot()},
@@ -701,6 +704,14 @@ def design_route(method, rest, body):
     raise ApiError(404, "not found")
 
 
+def branches_route(method, rest, query=""):
+    """/api/branches: graph (GET), summary?name= (GET), refresh (POST). Errors become ApiError."""
+    try:
+        return branches.handle(method, rest, query)
+    except branches.BranchError as e:
+        raise ApiError(e.status, e.message)
+
+
 def json_body(body: bytes):
     try:
         data = json.loads(body.decode("utf-8") or "{}")
@@ -744,7 +755,8 @@ def make_handler(app: App):
                 if length > MAX_UPLOAD + 1_000_000:
                     raise ApiError(413, "request too large")
                 body = self.rfile.read(length) if length else b""
-                result = app.route(method, path, body, self.headers.get("Content-Type", ""))
+                result = app.route(method, path, body, self.headers.get("Content-Type", ""),
+                                   self.path.partition("?")[2])
                 name = f"run-{app.cfg.run_id}.json" if path == "/api/run.json" else ""
                 self._send(200, json.dumps(result, indent=1).encode() if name else result, download=name)
             except ApiError as e:
