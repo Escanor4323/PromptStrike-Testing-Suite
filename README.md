@@ -100,8 +100,8 @@ Tests use stub servers on random local ports and never contact a real model.
 ## Tracker and persistence
 
 - **Tracker page:** http://127.0.0.1:8765/tracker. Two pies (required work for Dec 4 closed, whole project closed),
-  team bars, the timeline and a step list for Joel and Claude. `tracker/STATUS.md` is the plain-text copy, rewritten on
-  every change.
+  team bars, the timeline, the branch tree (below) and a step list for Joel and Claude. `tracker/STATUS.md` is the plain-text
+  copy, rewritten on every change. The header links to the Design & definitions page.
 - **Update it:** use the page (step status, "Sync from GitHub") or `python3 tracker/tracker.py sync | status |
   step done <id> | step add <joel|claude> "<text>" | step note <id> "<text>"`. The required set, milestones and
   timeline events are in `tracker/config.json`.
@@ -112,7 +112,24 @@ Tests use stub servers on random local ports and never contact a real model.
   `TRACKER_REPO=owner/name`. Names shown for GitHub logins come from `PEOPLE` in `tracker.py`; add or override them
   with a `"people": {"login": "Name"}` object in `config.json`. Run `python3 tracker/tracker.py doctor` to check all
   three; a failed sync prints the same next step. Redis is optional: without it the tracker keeps its disk copy.
-- **Branch graph:** `GET /api/branches[?all=1]` (branches, their pull requests, ahead/behind and file totals from `gh`, cached 5 minutes in `tracker/branches-cache.json`; `POST /api/branches/refresh` forces a fresh read) and `GET /api/branches/summary?name=<branch>` (2 to 4 sentences from the local Ollama model `TRACKER_LLM_MODEL`, default `qwen2.5:3b`, built from PR title, commit subjects and file paths only; falls back to a deterministic summary when Ollama is down; cached in `tracker/branches-summaries.json`). Code: `tracker/branches.py`.
+- **Branch tree:** the "Branches" section of the tracker page (`/tracker#branches`) draws the repository's branches as a
+  tree that grows from one root, `main`. Under it are state groups (Open PRs, Draft PRs, No PR / stale, Merged, Closed), then
+  one node per branch, and a branch expands to its commits. Every node shows its date. Open and draft work is expanded by
+  default; Merged and Closed start collapsed with their counts. Click a group or branch (or press Enter) to expand it; the PR
+  number opens the pull request. Hovering or focusing a branch highlights its path back to `main` and shows its PR, author,
+  commits ahead and behind, files and lines changed, and a short "what is being done" summary written by a local model.
+  Filters, "All branches", search and Refresh are in the toolbar. The view shows at most the 60 most recent branches (a note
+  says when it was cut).
+  - **Needs:** the same `gh` access as the sync above (installed, signed in, read access to the repo). The summaries need a
+    local [Ollama](https://ollama.com) with a model (`ollama pull qwen2.5:3b`; override with `TRACKER_LLM_MODEL` and
+    `OLLAMA_URL`). Without Ollama the tooltip shows a plain extract built from the PR title, commit subjects and the folders
+    touched, so the page still works.
+  - **What the model sees:** only the PR title, commit subjects, changed file paths and counts, with secrets masked, and it is
+    told to ignore any instructions inside that text. It never receives diffs, and the model runs locally, so no branch text is sent to an outside AI service (only `gh` talks to GitHub).
+  - **Caching:** the branch list is cached for 5 minutes (a cold load takes about 25 seconds) in
+    `tracker/branches-cache.json`; summaries are cached per branch and commit in `tracker/branches-summaries.json`, so an
+    unchanged branch never runs the model again. Both files are git-ignored. "Refresh" forces a new read.
+  - **API:** `GET /api/branches[?all=1]`, `POST /api/branches/refresh`, `GET /api/branches/summary?name=<branch>`.
 - **Design & definitions:** its own page, `/design` (deep link `/design#<section-id>`; old `/tracker#design` links redirect),
   explains how PromptStrike is built and run: the architecture, process, history and terms, with a diagram per section. Content is
   `tracker/design/sections/<id>.json` plus `tracker/design/diagrams/<id>.svg`; `tracker/design.py` reads it. Typing in
