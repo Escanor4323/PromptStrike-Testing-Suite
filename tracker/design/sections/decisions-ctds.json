@@ -1,0 +1,60 @@
+{
+  "id": "decisions-ctds",
+  "title": "Cross-team decisions (CTD-001 to CTD-008)",
+  "group": "Process & people",
+  "order": 130,
+  "summary": "Eight numbered decisions govern the boundary between the teams; only CTD-001 is fully acknowledged and landed.",
+  "description": "docs/cross-team-decisions.md is the shared authority for boundary decisions between Team 1 and Team 11. Each entry has an ID, date, decision, affected artifacts, and one acknowledger from each team. PENDING means an outstanding gate, not an acknowledgement, and a later change must update the entry, both specifications, tests and consumers together.\n\nCTD-001 fixes row counting: each assessment_results row is one attack, and the QA-7 amendment normalizes the environment grouping label by trim and case-fold. It landed on main as 2ff4f30 through PR145 on 2026-11-17 with both teams approving.\n\nCTD-002 freezes the result status literals, CTD-003 records Team 1 ownership of Garak delivery with Prompt Assessor entry shared, CTD-004 is the source-control policy, and CTD-005 leaves the project interchange format unspecified. CTD-008 moves required CI to the team mirror while Actions cannot start jobs. These are recorded with at least one acknowledger still marked PENDING.\n\nCTD-006 (Garak adapter) and CTD-007 (a Garak staging branch) are proposed only and not acknowledged; until accepted, the standard main-based issue workflow applies.",
+  "definitions": [
+    {
+      "term": "CTD-001",
+      "meaning": "Row-counting baseline: one attack per assessment_results row, environment-keyed grouping, with the QA-7 casefold amendment landed as 2ff4f30 via PR145."
+    },
+    {
+      "term": "CTD-002",
+      "meaning": "Frozen result status literals Queued, Running, Completed, Failed and Cancelled; tool jobs keep a separate lowercase vocabulary."
+    },
+    {
+      "term": "CTD-003",
+      "meaning": "Team 1 owns unfinished Garak delivery (S1.125); the Prompt Assessor entry point is shared work."
+    },
+    {
+      "term": "CTD-004",
+      "meaning": "The common source-control and review policy for both teams; see the workflow section."
+    },
+    {
+      "term": "CTD-005",
+      "meaning": "Project interchange format stays unspecified; reporting and file interchange are separate concerns."
+    },
+    {
+      "term": "CTD-006",
+      "meaning": "PROPOSED: internal Garak selection and an adapter to the existing catalog, assessment and job fields; no public API change approved."
+    },
+    {
+      "term": "CTD-007",
+      "meaning": "PROPOSED: a requested Garak staging branch and workflow exception; not authorized, and it does not exist."
+    },
+    {
+      "term": "CTD-008",
+      "meaning": "Required CI runs in the team mirror while this repository's Actions cannot start jobs; trees are compared, not commits."
+    },
+    {
+      "term": "PENDING",
+      "meaning": "Marks an acknowledger slot that is still outstanding; it is a merge or change gate, not an approval."
+    }
+  ],
+  "related": [
+    "teams-and-ownership",
+    "ctd-004-workflow",
+    "ci-and-test-layers",
+    "data-model",
+    "recent-changes"
+  ],
+  "sources": [
+    "docs/cross-team-decisions.md",
+    "AGENTS.md",
+    ".agentsT1/alignment-spec.md"
+  ],
+  "diagram": "decisions-ctds.svg",
+  "diagram_alt": "Layer stack grouping CTD-001 as landed, CTD-002 to 005 and 008 as recorded with acknowledgement pending, and CTD-006 and 007 as proposed only."
+}

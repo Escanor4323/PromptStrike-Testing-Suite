@@ -1,0 +1,61 @@
+{
+  "id": "system-overview",
+  "title": "System overview",
+  "group": "Architecture",
+  "order": 10,
+  "summary": "A SvelteKit frontend proxies every browser call to a FastAPI backend that stores everything in PostgreSQL, while separate worker containers run PyRIT and Promptfoo.",
+  "description": "PromptStrike is a containerized web application for security analysts who run adversarial assessments against large language models. The analyst only ever talks to the frontend, a SvelteKit server on port 5173. It serves the pages (Overview, Projects, Discovery, Prompting, Templates, Results, Dashboard) and forwards every /api/* request to the backend over the internal network. The browser never reaches the backend directly.\n\nThe backend is a FastAPI service on port 8000. It owns the REST routes, the Discovery registry of target LLMs, the Prompting Engine, the Results and Dashboard routes, and an isolated Python environment at /opt/garak where Garak runs. All durable state lives in PostgreSQL 18.6, kept in the pgdata volume. Target LLM API keys are encrypted with Fernet before they are stored.\n\nPyRIT and Promptfoo do not run inside the backend image. Each has its own worker container that runs the same app.worker program, filtered to one tool, and polls the database for queued jobs. The workers share the database and nothing else with the API. A small mock LLM exists only under the test profile and stands in for a customer model.\n\nOnly the frontend port is published to the host. The stack runs on Kali Linux in Docker Compose. After the first online image build it needs no internet, and target models are reached over the local network.",
+  "definitions": [
+    {
+      "term": "SvelteKit proxy",
+      "meaning": "The catch-all route in the frontend that forwards /api/<path> to BACKEND_URL (http://backend:8000), which keeps the backend unpublished."
+    },
+    {
+      "term": "FastAPI backend",
+      "meaning": "The Python REST service that holds all API routes, the Discovery registry, the Prompting Engine and the Garak runtime."
+    },
+    {
+      "term": "PostgreSQL",
+      "meaning": "The only datastore. The pgdata volume holds projects, LLM registry rows, results, tool jobs and templates, and must never be removed."
+    },
+    {
+      "term": "Worker container",
+      "meaning": "A container that runs python -m app.worker with TOOL_JOB_TOOL set, claims queued jobs for that one tool and runs it. Two exist: pyrit-worker and promptfoo-worker."
+    },
+    {
+      "term": "Discovery",
+      "meaning": "The part of the system that registers target LLMs and machine-to-LLM mappings for a project, by hand or by CSV import."
+    },
+    {
+      "term": "Target LLM",
+      "meaning": "The model under assessment, reached by an OpenAI-compatible API URL saved in Discovery. It is never part of the stack."
+    },
+    {
+      "term": "Mock LLM",
+      "meaning": "A tiny token-guard server in docker/mock-llm that answers only to an exact Bearer token. It is not a model and runs only in the test profile."
+    },
+    {
+      "term": "promptstrike_net",
+      "meaning": "The internal Docker bridge network that connects all services."
+    }
+  ],
+  "related": [
+    "assessment-data-flow",
+    "tools-and-engines",
+    "data-model",
+    "deployment-and-environments",
+    "glossary"
+  ],
+  "sources": [
+    "README.md",
+    "docker-compose.yml",
+    "docs/docker-discovery-architecture.md",
+    "docs/api-endpoints.md",
+    "frontend/src/routes/api/[...path]/+server.ts",
+    "backend/app/main.py",
+    "backend/app/worker.py",
+    "backend/Dockerfile"
+  ],
+  "diagram": "system-overview.svg",
+  "diagram_alt": "Browser to SvelteKit frontend to FastAPI backend to PostgreSQL, with PyRIT and Promptfoo workers sharing the database and all calling the target LLM."
+}

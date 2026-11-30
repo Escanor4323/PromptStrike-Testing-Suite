@@ -1,0 +1,64 @@
+{
+  "id": "teams-and-ownership",
+  "title": "Teams and ownership",
+  "group": "Process & people",
+  "order": 110,
+  "summary": "Team Echo is two teams, Team 11 and Team 1, with Joel reviewing every branch and six people owning named workstreams.",
+  "description": "Team Echo is split into Team 11 and Team 1. Team 11 owns LLM Discovery, Analytics and reporting, the Prompting Engine and exploitation orchestration, and the Docker runtime. Team 1 owns Project Lifecycle, database persistence, the Result repository and Results View, and unfinished Garak Manager delivery (S1.125).\n\nSix people carry the work. Joel (Escanor4323) reviews every branch under CTD-004 and holds the Team 11 shared items. Aaron (aaroncapron) owns the Team 11 performance, dashboard and integration items. On Team 1, Alejandro (Ateran7595) owns Garak and the API, Julian (JulianICruz2003) the database, repository and projects, Karen (KG771) the results display, and Advika (Addvika) coordination, Garak frontend and result links. Karen also covers three Team 11 dashboard items.\n\nShared items pair Joel with one Team 1 person. The registries say GitHub assignees are the source of truth, and the Owner column keeps only the component role.\n\nThe customer is the outside source of scope and feedback; the most recent demo recorded in the registries was 2026-11-21. Any artifact both teams depend on needs a named acknowledger from each team, and approval from one team never implies approval from the other.",
+  "definitions": [
+    {
+      "term": "Team 11",
+      "meaning": "Owns Discovery, Analytics and reporting, the Prompting Engine and the Docker runtime; its work queue is .agents/issues.md."
+    },
+    {
+      "term": "Team 1",
+      "meaning": "Owns project lifecycle, database architecture, Results View and Garak Manager delivery; its work queue is .agentsT1/issues.md."
+    },
+    {
+      "term": "Team Echo",
+      "meaning": "The combined Team 1 and Team 11 project team building PromptStrike."
+    },
+    {
+      "term": "Reviewer",
+      "meaning": "Joel Martinez Alvarado reviews every branch; this is named in the opening commit and the Reviewer trailer of every commit."
+    },
+    {
+      "term": "Named acknowledger",
+      "meaning": "One person per team who records a review link and exact revision for a change to a shared artifact before merge."
+    },
+    {
+      "term": "Shared artifact",
+      "meaning": "Anything both teams depend on, such as ports, shared models and migrations, result contracts, shared UI navigation, Compose/CI and the CTD-004 policy itself."
+    },
+    {
+      "term": "team11-1",
+      "meaning": "The branch and trailer team word used whenever a change touches a shared artifact, whoever edits it."
+    },
+    {
+      "term": "Assignee source of truth",
+      "meaning": "The registries state that GitHub assignees, not the Owner column, record who works on an item."
+    },
+    {
+      "term": "Customer",
+      "meaning": "The external stakeholder whose demo feedback (latest recorded 2026-11-21) drives new registry items."
+    }
+  ],
+  "related": [
+    "ctd-004-workflow",
+    "decisions-ctds",
+    "registry-and-issues",
+    "project-timeline"
+  ],
+  "sources": [
+    "README.md",
+    "AGENTS.md",
+    "AGENT-INIT-FILE.MD",
+    "docs/cross-team-decisions.md",
+    ".agentsT1/AGENTS.md",
+    ".agentsT1/README.md",
+    ".agents/issues.md",
+    ".agentsT1/issues.md"
+  ],
+  "diagram": "teams-and-ownership.svg",
+  "diagram_alt": "Org chart: Joel reviews every branch above Team 11 (Aaron) and Team 1 (Alejandro, Julian, Karen, Advika), with the customer feeding back to Joel."
+}

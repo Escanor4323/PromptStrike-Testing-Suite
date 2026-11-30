@@ -1,0 +1,181 @@
+{
+  "id": "glossary",
+  "title": "Glossary",
+  "group": "Reference",
+  "order": 310,
+  "summary": "Plain-language definitions of the project's terms, tools, statuses and ids.",
+  "description": "PromptStrike is built by two student teams who share a codebase, and most of the vocabulary comes from three places: the design documents (SDD, SRS), the process documents (CTDs, registries, statuses) and the security tools (Garak, PyRIT, Promptfoo).\n\nRead the terms in groups. The people and documents group covers teams, the TA and the SDD. The tools group covers Kali, Docker, Garak, PyRIT and Promptfoo plus the Garak words probe and detector. The runtime group covers assessments, jobs, workers and the heartbeat reaper. The process group covers CTDs, registries and the DONE, HUMAN and BLOCKED statuses.\n\nThe ids are the hardest part for a newcomer. Items like T1-GARAK-03 or C11-6 are registry ids; FB-nn are customer feedback; QA-n are shared QA items; OQ-nn are open questions awaiting a customer decision. GitHub issue numbers (#185 to #198 for the customer feedback) point at the same items.\n\nWhere a definition rests on general knowledge rather than a project document, such as what a Garak probe or detector does, it is kept to one line.",
+  "definitions": [
+    {
+      "term": "SDD",
+      "meaning": "Software Design Document. Each team has one (.agents/sdd-team11-v0.7.md, .agentsT1/Team1_SDD.md); it is the authoritative product design."
+    },
+    {
+      "term": "SRS",
+      "meaning": "Software Requirements Specification; the SDD and API endpoints trace back to it."
+    },
+    {
+      "term": "CTD",
+      "meaning": "Cross-Team Decision: a numbered, jointly acknowledged rule in docs/cross-team-decisions.md (CTD-001 counting, CTD-004 source control, CTD-008 mirror CI)."
+    },
+    {
+      "term": "CTD-004",
+      "meaning": "The shared branch and review policy: branch naming <type>/<team>-<id>-<slug>, an empty opening commit, seven trailers, Joel reviews."
+    },
+    {
+      "term": "CTD-008",
+      "meaning": "Decision that required CI may run in a team mirror repository while the main repo's Actions cannot start jobs."
+    },
+    {
+      "term": "Team 1",
+      "meaning": "Owns project lifecycle, PostgreSQL persistence, results, verdicts and the Garak Manager (S1.101 to S1.125)."
+    },
+    {
+      "term": "Team 11",
+      "meaning": "Owns discovery, the prompting engine, PyRIT and Promptfoo, dashboard and Docker runtime."
+    },
+    {
+      "term": "Team Echo",
+      "meaning": "The combined Team 1 and Team 11 group that builds PromptStrike for CS4311."
+    },
+    {
+      "term": "TA",
+      "meaning": "Teaching assistant; the SDD lists Ismail Hossain as TA on the guidance team with the professor."
+    },
+    {
+      "term": "OVA",
+      "meaning": "Open Virtualization Appliance, the Kali VM image used for demo verification (docs/kali-demo-verification.md)."
+    },
+    {
+      "term": "Kali",
+      "meaning": "Kali Linux 2026.2 x86_64, the required host OS; the app runs in Docker Compose on it."
+    },
+    {
+      "term": "Docker Compose",
+      "meaning": "Runs the frontend, backend and db containers on an internal network; only the frontend port is published."
+    },
+    {
+      "term": "Garak",
+      "meaning": "LLM vulnerability scanner (v0.16.0) bundled in an isolated venv; delivery owned by Team 1."
+    },
+    {
+      "term": "PyRIT",
+      "meaning": "Python risk identification tool (v1.0.1) for attack prompts; Team 11 interface."
+    },
+    {
+      "term": "Promptfoo",
+      "meaning": "Evaluation tool (v0.122.1) with assertions; Team 11 interface; FB-PF-1 adds analyst-defined assertions."
+    },
+    {
+      "term": "Probe",
+      "meaning": "A Garak test that sends a class of attack prompts to the target model."
+    },
+    {
+      "term": "Detector",
+      "meaning": "A Garak component that judges whether a model response failed a probe."
+    },
+    {
+      "term": "Assessment",
+      "meaning": "One run of attacks against a target LLM, producing stored results."
+    },
+    {
+      "term": "Result",
+      "meaning": "A stored row of one attack: prompt, response, tool output, analyst verdict."
+    },
+    {
+      "term": "Verdict",
+      "meaning": "The analyst's pass or fail judgement on a result; tool rulings are defaults and stay editable."
+    },
+    {
+      "term": "Job",
+      "meaning": "A queued tool run stored as a PostgreSQL row; a worker claims the oldest queued job, marks it running and heartbeats."
+    },
+    {
+      "term": "Heartbeat reaper",
+      "meaning": "Worker logic that marks a job failed when its worker stops heartbeating for too long."
+    },
+    {
+      "term": "Worker",
+      "meaning": "A separate process that runs PyRIT or Promptfoo jobs so API restarts do not kill them."
+    },
+    {
+      "term": "Port",
+      "meaning": "A Python interface in backend/app/ports/ (ResultStore, ResultSource and others) through which Team 11 reaches Team 1 code."
+    },
+    {
+      "term": "Healthwatch",
+      "meaning": "docker/healthwatch.sh, the entrypoint watchdog that restarts a container after three failed health checks."
+    },
+    {
+      "term": "Registry",
+      "meaning": "The local issue lists (.agents/issues.md, .agentsT1/issues.md) holding each item, its criteria and NEXT; also mirrored as GitHub issues."
+    },
+    {
+      "term": "DONE",
+      "meaning": "Registry status for an item whose criteria are met and evidence landed on main."
+    },
+    {
+      "term": "HUMAN / [H]",
+      "meaning": "Registry status for work only a person can finish (acknowledgments, human evidence runs); it never holds NEXT."
+    },
+    {
+      "term": "BLOCKED",
+      "meaning": "Registry status for an item waiting on another item or decision."
+    },
+    {
+      "term": "OQ / OQ-14",
+      "meaning": "Open question; OQ-14 is whether and how reports are exported, which keeps C11-3 on hold."
+    },
+    {
+      "term": "FB-nn",
+      "meaning": "Customer feedback id from the register (FB-01 to FB-15), later extended with FB-PF, FB-DASH, FB-RES style items."
+    },
+    {
+      "term": "QA-n",
+      "meaning": "Shared QA queue item, for example QA-7 case-folding of environment labels."
+    },
+    {
+      "term": "T1-xxx / C11-n",
+      "meaning": "Registry item ids: T1 items are Team 1, C-numbers are Team 11 components."
+    },
+    {
+      "term": "S1.125",
+      "meaning": "The SDD number of the Garak Manager, the open Team 1 deliverable."
+    },
+    {
+      "term": "Draft PR",
+      "meaning": "A pull request opened early; feature work goes to the private repo as a draft."
+    },
+    {
+      "term": "Mirror CI",
+      "meaning": "Running the CI workflow in a teammate's repo copy when Actions minutes are exhausted (CTD-008)."
+    },
+    {
+      "term": "Required set",
+      "meaning": "The 20 issues that must close for the 4 December demo."
+    },
+    {
+      "term": "Merged not closed",
+      "meaning": "Merged PR whose GitHub issue is still open."
+    }
+  ],
+  "related": [
+    "system-overview",
+    "tools-and-engines",
+    "registry-and-issues",
+    "ctd-004-workflow",
+    "dec4-checkpoint"
+  ],
+  "sources": [
+    "README.md",
+    ".agents/sdd-team11-v0.7.md",
+    ".agents/alignment-spec.md",
+    ".agents/issues.md",
+    ".agentsT1/agent-workflow.md",
+    ".agentsT1/garak-supported-flags.md",
+    "docs/cross-team-decisions.md",
+    "docs/kali-demo-verification.md"
+  ],
+  "diagram": null,
+  "diagram_alt": ""
+}

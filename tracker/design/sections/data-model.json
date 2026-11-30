@@ -1,0 +1,62 @@
+{
+  "id": "data-model",
+  "title": "Data model",
+  "group": "Architecture",
+  "order": 40,
+  "summary": "Projects own LLM registry rows, assessment results and tool jobs, and every child table is deleted with its project.",
+  "description": "Everything hangs off the project table. A project holds a name, description, assessment type, priority, dates, lead analyst initials, target model and a status that defaults to Draft. Deleting a project cascades to its children.\n\nTarget models live in discovery_project_llms, one row per LLM per project. A row stores a name, API URL, provider, model, an encrypted API key (ciphertext only), the machines it is mapped to, and the last connection check. A second table, discovery_project_vectors, keeps the project's machine-to-LLM mapping.\n\nassessment_results is the shared output table. Each row is one assessment attempt with a tool label, attack name, environment, status, pass and fail counts, severity counts, a bounded summary and an editable analyst verdict. Garak scans add a garak_assessments row holding the configuration, exchanges and report for that result.\n\nTool-path assessments add two tables. tool_jobs has one row per queued run with its state, prompt, flags, timestamps and, on success, the result_id it produced. tool_job_events stores the redacted output lines of a job, numbered per job. Reusable prompts live in prompt_templates, which is global rather than per project.",
+  "definitions": [
+    {
+      "term": "project",
+      "meaning": "The workspace for an engagement. The primary key is project_id, and all other project data is scoped to it."
+    },
+    {
+      "term": "discovery_project_llms",
+      "meaning": "The per-project LLM registry (ProjectLLM). api_key_ciphertext holds the Fernet-encrypted key and the API never returns it, only has_api_key."
+    },
+    {
+      "term": "assessment_results",
+      "meaning": "One row per assessment attempt, keyed by result_id. It holds the tool, status, counts, severity_counts and analyst_verdict."
+    },
+    {
+      "term": "Result status",
+      "meaning": "Queued, Running, Completed, Failed or Cancelled in the results contract. Failed and Completed are the usual end states."
+    },
+    {
+      "term": "analyst_verdict",
+      "meaning": "The analyst's review label on a result: Confirmed, False positive, Needs review or Not reviewed."
+    },
+    {
+      "term": "garak_assessments",
+      "meaning": "Detail for a Garak result: configuration, exchanges, progress and the report, linked one to one to assessment_results."
+    },
+    {
+      "term": "tool_jobs",
+      "meaning": "The job queue table. status is one of queued, running, succeeded or failed, and heartbeat_at drives the stale-job check."
+    },
+    {
+      "term": "tool_job_events",
+      "meaning": "Ordered output lines of a job, unique on job_id plus seq, deleted with the job."
+    },
+    {
+      "term": "prompt_templates",
+      "meaning": "Reusable prompt templates with a case-insensitive unique name, category, body, payload list and note."
+    }
+  ],
+  "related": [
+    "assessment-data-flow",
+    "system-overview",
+    "tools-and-engines",
+    "deployment-and-environments",
+    "glossary"
+  ],
+  "sources": [
+    "backend/app/db/models.py",
+    "backend/app/discovery/registry.py",
+    "docs/demo5-results-contract.md",
+    "docs/api-endpoints.md",
+    "README.md"
+  ],
+  "diagram": "data-model.svg",
+  "diagram_alt": "Entity-relationship diagram of project with its LLM registry, assessment results, Garak detail, tool jobs and job events."
+}

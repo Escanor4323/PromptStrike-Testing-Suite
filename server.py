@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import kv  # noqa: E402  (shared Redis helper, standard library only)
 import tracker.tracker as tracker  # noqa: E402
+import tracker.design as design  # noqa: E402
 REPO = HERE
 # The PromptStrike checkout under test (for the revision shown in the header).
 PROMPTSTRIKE_DIR = Path(os.environ.get("PROMPTSTRIKE_DIR") or (HERE.parent / "CS4311_PromptStrike_Echo_Fall2026")).expanduser()
@@ -625,6 +626,8 @@ class App:
         parts = [p for p in path.split("/") if p]
         r = (method, *parts[:2]) if parts[:1] == ["api"] else None
         sid = parts[2] if len(parts) > 2 else ""
+        if parts[:2] == ["api", "design"]:
+            return design_route(method, parts[2:], body)
         table = {
             ("GET", "api", "state"): lambda: build_state(self.cfg, self.store),
             ("GET", "api", "targets"): lambda: {"targets": self.targets.snapshot()},
@@ -668,6 +671,36 @@ class App:
         return st
 
 
+def design_query(body: bytes) -> str:
+    q = json_body(body).get("q", "")
+    if not isinstance(q, str) or not q.strip():
+        raise ApiError(400, "q must be a non-empty string")
+    if len(q) > design.MAX_QUERY:
+        raise ApiError(400, f"q is longer than {design.MAX_QUERY} characters")
+    return q.strip()
+
+
+def design_route(method, rest, body):
+    """/api/design/...: index, section/<id>, status (GET); search, ask, reindex (POST)."""
+    key = (method, *rest[:1])
+    if key == ("GET", "index") and len(rest) == 1:
+        return {"groups": design.index()}
+    if key == ("GET", "section") and len(rest) == 2:
+        data = design.section(rest[1])
+        if data is None:
+            raise ApiError(404, "unknown section")
+        return data
+    if key == ("GET", "status") and len(rest) == 1:
+        return design.status()
+    if key == ("POST", "search") and len(rest) == 1:
+        return design.search(design_query(body))
+    if key == ("POST", "ask") and len(rest) == 1:
+        return design.ask(design_query(body))
+    if key == ("POST", "reindex") and len(rest) == 1:
+        return design.start_reindex()
+    raise ApiError(404, "not found")
+
+
 def json_body(body: bytes):
     try:
         data = json.loads(body.decode("utf-8") or "{}")
@@ -705,6 +738,8 @@ def make_handler(app: App):
                     return self._static(STATIC[path])
                 if method == "GET" and path.startswith("/files/"):
                     return self._file(path)
+                if method == "GET" and path.startswith("/design/diagram/"):
+                    return self._diagram(path)
                 length = int(self.headers.get("Content-Length") or 0)
                 if length > MAX_UPLOAD + 1_000_000:
                     raise ApiError(413, "request too large")
@@ -721,6 +756,21 @@ def make_handler(app: App):
         def _static(self, name):
             data = (HERE / "static" / name).read_bytes()
             self._send(200, data, MIME[name.rsplit(".", 1)[1]])
+
+        def _diagram(self, path):
+            name = path[len("/design/diagram/"):]
+            p = design.diagram_path(name[:-4]) if name.endswith(".svg") else None
+            if p is None:
+                raise ApiError(404, "not found")
+            payload = p.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "public, max-age=60")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:")
+            self.end_headers()
+            self.wfile.write(payload)
 
         def _file(self, path):
             parts = path.split("/")

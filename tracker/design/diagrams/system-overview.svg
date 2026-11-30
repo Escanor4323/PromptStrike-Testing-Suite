@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="system-overview-title system-overview-desc" id="system-overview-root">
+        <title id="system-overview-title">PromptStrike system overview</title>
+        <desc id="system-overview-desc">Architecture of PromptStrike: browser, SvelteKit frontend proxy, FastAPI backend, PostgreSQL, PyRIT and Promptfoo workers and the target LLM.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #system-overview-root { --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #system-overview-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #system-overview-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#system-overview-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="system-overview-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="system-overview-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="system-overview-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="204" y="88" width="716" height="352" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" stroke-dasharray="4,4" fill-opacity="0.02" stroke-opacity="0.20"/>
+<rect x="216" y="92" width="160" height="12" rx="2" fill="#f5f5f5"/>
+<text x="296.0" y="101" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">COMPOSE · PROMPTSTRIKE_NET</text>
+<path d="M 144,152 H 232" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-overview-arrow-link)"/>
+<path d="M 368,152 H 440" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-overview-arrow)"/>
+<path d="M 600,152 H 800 Q 808,152 808,160 V 232" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-overview-arrow)"/>
+<path d="M 600,264 H 728" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-overview-arrow)"/>
+<path d="M 600,376 H 800 Q 808,376 808,368 V 296" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-overview-arrow)"/>
+<path d="M 440,176 H 400 Q 392,176 392,184 V 208 Q 392,216 384,216 H 100 Q 92,216 92,224 V 232" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-overview-arrow-link)"/>
+<path d="M 440,264 H 144" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-overview-arrow-link)"/>
+<path d="M 440,376 H 100 Q 92,376 92,368 V 296" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-overview-arrow-link)"/>
+<rect x="156.0" y="128" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="188" y="137" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HTTP :5173</text>
+<rect x="382.0" y="128" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="404" y="137" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">/API/*</text>
+<rect x="686.0" y="132" width="28" height="12" rx="2" fill="#f5f5f5"/>
+<text x="700" y="141" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SQL</text>
+<rect x="632.0" y="244" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="664" y="253" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLAIM JOBS</text>
+<rect x="668.0" y="356" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="700" y="365" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLAIM JOBS</text>
+<rect x="226.0" y="196" width="84" height="12" rx="2" fill="#f5f5f5"/>
+<text x="268" y="205" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MANUAL, GARAK</text>
+<rect x="274.0" y="244" width="36" height="12" rx="2" fill="#f5f5f5"/>
+<text x="292" y="253" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PYRIT</text>
+<rect x="242.0" y="356" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="272" y="365" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PROMPTFOO</text>
+<rect x="40" y="120" width="104" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="120" width="104" height="64" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<rect x="48" y="128" width="28" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="62.0" y="137" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="92.0" y="160" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Analyst</text>
+<text x="92.0" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Browser</text>
+<rect x="232" y="120" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="232" y="120" width="136" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="240" y="128" width="20" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="250.0" y="137" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="300.0" y="160" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Frontend</text>
+<text x="300.0" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SvelteKit</text>
+<rect x="440" y="120" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="440" y="120" width="160" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="448" y="128" width="28" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="462.0" y="137" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="520.0" y="160" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Backend</text>
+<text x="520.0" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FastAPI · /opt/garak</text>
+<rect x="728" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="728" y="232" width="160" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="736" y="240" width="20" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="746.0" y="249" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+<text x="808.0" y="272" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL</text>
+<text x="808.0" y="288" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pgdata volume</text>
+<rect x="440" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="440" y="232" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="448" y="240" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="464.0" y="249" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WORK</text>
+<text x="520.0" y="272" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">pyrit-worker</text>
+<text x="520.0" y="288" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PyRIT 1.0.1</text>
+<rect x="440" y="344" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="440" y="344" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="448" y="352" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="464.0" y="361" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WORK</text>
+<text x="520.0" y="384" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">promptfoo-worker</text>
+<text x="520.0" y="400" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Promptfoo 0.122.1</text>
+<rect x="40" y="232" width="104" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="232" width="104" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="48" y="240" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="62.0" y="249" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LLM</text>
+<text x="92.0" y="272" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Target LLM</text>
+<text x="92.0" y="288" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OpenAI-style API</text>
+<text x="92" y="316" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tests use mock-llm</text>
+<line x1="40" y1="456" x2="920" y2="456" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="472" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="488" width="14" height="10" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="60" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Backend hub</text>
+<rect x="160" y="488" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="180" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Service</text>
+<rect x="252" y="488" width="14" height="10" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="272" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Datastore</text>
+<rect x="352" y="488" width="14" height="10" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="372" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Target model</text>
+<rect x="468" y="488" width="14" height="10" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<text x="488" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">External user</text>
+<line x1="604" y1="493" x2="632" y2="493" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-overview-arrow-link)"/>
+<text x="640" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Leaves the stack</text>
+<line x1="756" y1="493" x2="784" y2="493" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-overview-arrow)"/>
+<text x="792" y="496" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Inside the stack</text>
+      </svg>

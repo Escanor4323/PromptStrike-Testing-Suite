@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 572" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-model-title data-model-desc" id="data-model-root">
+        <title id="data-model-title">PromptStrike data model</title>
+        <desc id="data-model-desc">Entity-relationship view of the project and its LLM registry, assessment results, Garak detail, tool jobs and job events.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #data-model-root { --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #data-model-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #data-model-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#data-model-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="data-model-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="data-model-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="data-model-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<path d="M 360,124 H 280" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<path d="M 600,124 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<path d="M 480,200 V 288" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<path d="M 360,336 H 280" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<path d="M 800,232 V 288" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<path d="M 600,360 H 632 Q 640,360 640,352 V 208 Q 640,200 648,200 H 680" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#data-model-arrow)"/>
+<text x="352" y="116" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.04em">1</text>
+<text x="288" y="116" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">N</text>
+<text x="608" y="116" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">1</text>
+<text x="672" y="116" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.04em">N</text>
+<text x="488" y="216" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">1</text>
+<text x="488" y="280" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">N</text>
+<text x="352" y="328" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.04em">1</text>
+<text x="288" y="328" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">N</text>
+<text x="808" y="248" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">1</text>
+<text x="808" y="280" fill="#2d3142" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">0..1</text>
+<rect x="646.0" y="244" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="676" y="253" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RESULT_ID</text>
+<rect x="360" y="48" width="240" height="152" rx="6" fill="#f5f5f5"/>
+<rect x="360" y="48" width="240" height="152" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="368" y="56" width="40" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="388" y="65" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+<text x="372" y="86" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">project</text>
+<line x1="360" y1="94" x2="600" y2="94" stroke="#bf4520" stroke-width="0.6"/>
+<text x="372" y="112" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># project_id</text>
+<text x="372" y="128" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">name · description</text>
+<text x="372" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">status (default Draft)</text>
+<text x="372" y="160" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">assessment_type · priority</text>
+<text x="372" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">lead_analyst_initials</text>
+<text x="372" y="192" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">target_model</text>
+<rect x="40" y="48" width="240" height="168" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="48" width="240" height="168" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="48" y="56" width="40" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="68" y="65" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+<text x="52" y="86" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">discovery_project_llms</text>
+<line x1="40" y1="94" x2="280" y2="94" stroke="#2d3142" stroke-width="0.6"/>
+<text x="52" y="112" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="52" y="128" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">→ project_id</text>
+<text x="52" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">name · normalized_name</text>
+<text x="52" y="160" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">api_url · provider · model</text>
+<text x="52" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">api_key_ciphertext</text>
+<text x="52" y="192" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">machines (JSON)</text>
+<text x="52" y="208" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">connection_outcome</text>
+<rect x="680" y="48" width="240" height="184" rx="6" fill="#f5f5f5"/>
+<rect x="680" y="48" width="240" height="184" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="688" y="56" width="40" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="708" y="65" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+<text x="692" y="86" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">assessment_results</text>
+<line x1="680" y1="94" x2="920" y2="94" stroke="#2d3142" stroke-width="0.6"/>
+<text x="692" y="112" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># result_id</text>
+<text x="692" y="128" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">→ project_id</text>
+<text x="692" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">tool · attack_name</text>
+<text x="692" y="160" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">environment · status</text>
+<text x="692" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">passed / failed counts</text>
+<text x="692" y="192" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">severity_counts (JSON)</text>
+<text x="692" y="208" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">analyst_verdict</text>
+<text x="692" y="224" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">summary</text>
+<rect x="360" y="288" width="240" height="200" rx="6" fill="#f5f5f5"/>
+<rect x="360" y="288" width="240" height="200" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="368" y="296" width="40" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="388" y="305" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+<text x="372" y="326" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">tool_jobs</text>
+<line x1="360" y1="334" x2="600" y2="334" stroke="#2d3142" stroke-width="0.6"/>
+<text x="372" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># job_id</text>
+<text x="372" y="368" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">→ project_id</text>
+<text x="372" y="384" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">status · tool</text>
+<text x="372" y="400" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">machine · llm</text>
+<text x="372" y="416" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">prompt_text · flags</text>
+<text x="372" y="432" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">queued / started / finished_at</text>
+<text x="372" y="448" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">heartbeat_at</text>
+<text x="372" y="464" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">result_id</text>
+<text x="372" y="480" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">error (JSON)</text>
+<rect x="40" y="288" width="240" height="136" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="288" width="240" height="136" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="48" y="296" width="40" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="68" y="305" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+<text x="52" y="326" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">tool_job_events</text>
+<line x1="40" y1="334" x2="280" y2="334" stroke="#2d3142" stroke-width="0.6"/>
+<text x="52" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="52" y="368" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">→ job_id</text>
+<text x="52" y="384" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">seq (unique per job)</text>
+<text x="52" y="400" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">at · stream</text>
+<text x="52" y="416" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">line (redacted)</text>
+<rect x="680" y="288" width="240" height="136" rx="6" fill="#f5f5f5"/>
+<rect x="680" y="288" width="240" height="136" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="688" y="296" width="40" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="708" y="305" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+<text x="692" y="326" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">garak_assessments</text>
+<line x1="680" y1="334" x2="920" y2="334" stroke="#2d3142" stroke-width="0.6"/>
+<text x="692" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># → result_id</text>
+<text x="692" y="368" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">→ project_id · llm_id</text>
+<text x="692" y="384" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">configuration (JSON)</text>
+<text x="692" y="400" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">exchanges · progress</text>
+<text x="692" y="416" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">report (JSON)</text>
+<line x1="40" y1="508" x2="920" y2="508" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="524" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="540" width="14" height="10" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="60" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Root entity</text>
+<rect x="148" y="540" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="168" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Table</text>
+<line x1="228" y1="545" x2="256" y2="545" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="264" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Foreign key, deleted with parent</text>
+<line x1="468" y1="545" x2="496" y2="545" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#data-model-arrow)"/>
+<text x="504" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Soft link, no foreign key</text>
+<text x="668" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">#  primary key     →  foreign key</text>
+      </svg>

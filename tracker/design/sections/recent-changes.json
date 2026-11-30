@@ -1,0 +1,70 @@
+{
+  "id": "recent-changes",
+  "title": "Recent changes",
+  "group": "History & status",
+  "order": 230,
+  "summary": "Since 17 November the two teams merged dozens of pull requests, replaced Garak PR #184 with #250 and closed GARAK-03 and GARAK-06.",
+  "description": "From 17 to 20 November the merge history shows the shared QA queue, the Prompt Assessor follow-ups (#167, #168), VIZ-03 to VIZ-05 (#169, #174, #176), INT-3 prompting fixes (#177, #178) and the test backlog document (#180). PR #179 preserved registered API paths for selected machines on 24 November.\n\nOn 28 November Garak PR #184 was closed and replaced by a clean draft, #250 (S1.125 Garak main-compatibility). On 29 November it merged after Advika approved it, but it landed only the main-compatibility slice, so #188 and #229 stay open. The same day acceptance PRs #247 (GARAK-03) and #249 (GARAK-06) merged and #253 recorded both as DONE with landed evidence.\n\nTwo issues were filed on 29 November. #252 is a watch item: one test_configurable_garak_scan run on Kali got connection refused from the backend and has not recurred; it is not for 4 December. #254 reports 5 Docker functional test failures in ./run.sh --test after backend tests passed; branch fix/team11-1-254-diagnostic-logging carries diagnostic logging (tool-job stages, health checks, watchdog kills, a failure bundle) to capture evidence.\n\nOpen PRs: #242 (Promptfoo assertions) is approved but its CI checks show failure and the tracker notes Copilot trailers to fix; #256 is approved with CI failing; #248 and #251 await review; #251 also needs CTD-004 acknowledgers.",
+  "definitions": [
+    {
+      "term": "PR #250",
+      "meaning": "S1.125 Garak main-compatibility; merged 2026-11-29 (c3c8ce4), replaced closed draft #184. Did not complete #188 or #229."
+    },
+    {
+      "term": "PR #253",
+      "meaning": "Registry change recording GARAK-03 and GARAK-06 as DONE, merged 2026-11-29."
+    },
+    {
+      "term": "Issue #252",
+      "meaning": "Watch item for a one-off backend connection refusal in a Garak docker test; blocks nothing."
+    },
+    {
+      "term": "Issue #254",
+      "meaning": "Docker functional tests failing in ./run.sh --test (70 passed, 5 failed); first failure was the real PyRIT run."
+    },
+    {
+      "term": "Diagnostic logging branch",
+      "meaning": "fix/team11-1-254-diagnostic-logging, five commits on 2026-11-29; local branch, not a PR yet in the sources read."
+    },
+    {
+      "term": "PR #242 and #256",
+      "meaning": "Both open, reviewDecision APPROVED, all four CI checks reported FAILURE on the last GitHub read."
+    },
+    {
+      "term": "PR #248 and #251",
+      "meaning": "Open, ready: GARAK-04 acceptance record and T1-DB-01 durable store; #251 waits on CI and CTD-004 acknowledgers."
+    },
+    {
+      "term": "Registry DONE record",
+      "meaning": "A registry line marking an item DONE with evidence; #253 is one for GARAK-03 and -06."
+    }
+  ],
+  "related": [
+    "dec4-checkpoint",
+    "project-timeline",
+    "ci-and-test-layers",
+    "registry-and-issues",
+    "tools-and-engines"
+  ],
+  "sources": [
+    "README.md",
+    ".agents/roadmap.md",
+    "docs/cross-team-decisions.md",
+    ".agentsT1/garak-g03-acceptance-20261123.md",
+    ".agentsT1/garak-g06-acceptance-20261125.md",
+    "github:PR #179",
+    "github:PR #184",
+    "github:PR #242",
+    "github:PR #247",
+    "github:PR #248",
+    "github:PR #249",
+    "github:PR #250",
+    "github:PR #251",
+    "github:PR #253",
+    "github:PR #256",
+    "github:issue #252",
+    "github:issue #254"
+  ],
+  "diagram": "recent-changes.svg",
+  "diagram_alt": "Timeline from 17 to 30 November: merge batches on 17, 18, 19, 20 and 24 Nov, #184 replaced by #250 on 28 Nov, four merges on 29 Nov with two issues filed, and four open PRs on 30 Nov."
+}

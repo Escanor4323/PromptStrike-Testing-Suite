@@ -1,0 +1,72 @@
+{
+  "id": "dec4-checkpoint",
+  "title": "December 4 checkpoint",
+  "group": "History & status",
+  "order": 220,
+  "summary": "Twenty required issues must be closed for the 4 December demo; two are closed today (GARAK-03 and GARAK-06).",
+  "description": "The required list in the tracker config holds 20 GitHub issue ids: the customer feedback items #185 to #198 that apply, plus the Garak and database items Team 1 owes. Progress is counted from GitHub: an issue counts only when it is closed. Today that is 2 of 20 (10.0%): #201 T1-GARAK-03 and #203 T1-GARAK-06, both closed on 2026-11-29 after acceptance PRs #247 and #249 merged and PR #253 recorded DONE.\n\nA merged pull request alone does not count. #202 T1-GARAK-04 has a merged PR (#170) but stays open until its acceptance PR #248 lands, so the tracker shows it as merged not closed. Registry DONE records for work with no GitHub issue are tallied separately and do not enter the 20.\n\nThe other 18 sit in four states. In review: #190 Promptfoo assertions (PR #242), #186 hide absent result fields (PR #256), #202 identify Garak probes (PR #248). In progress: #185 full attack in results, #198 prompt stored on every result (both PR #244 draft), #195 API-key connection and restart persistence (PR #245 draft). Not started: #188, #191, #192, #194, #197. Blocked: #187, #193, #204, #227, #228, #229, #233, mostly behind the Garak chain and DB-01.",
+  "definitions": [
+    {
+      "term": "Required set",
+      "meaning": "The 20 issue ids in tracker/config.json that must be closed for 4 December."
+    },
+    {
+      "term": "Closed (counted)",
+      "meaning": "GitHub issue state CLOSED. Only these count toward the 2 of 20."
+    },
+    {
+      "term": "Merged not closed",
+      "meaning": "A linked PR has merged but the issue is still open; #202 is the current case. Shown separately."
+    },
+    {
+      "term": "#188 T1-FB-GARAK-01",
+      "meaning": "Garak runs end to end from Prompting for the demo; not started, depends on the Garak chain."
+    },
+    {
+      "term": "#229 T1-BASE-01",
+      "meaning": "Deliver the open S1.125 Garak Manager; blocked, and PR #250 landed only the main-compatibility slice."
+    },
+    {
+      "term": "#233 T1-DB-06",
+      "meaning": "Prove restart and recovery persistence; blocked behind DB-01 (PR #251)."
+    },
+    {
+      "term": "Dashboard items",
+      "meaning": "#191 severity colors, #192 severity by LLM chart, #193 attack charts at scale; all Team 11 and mostly not started."
+    },
+    {
+      "term": "Other items",
+      "meaning": "#187 verdict auto-set from the tool ruling, #194 full-screen layout, #197 AI refusal logging, #204 Garak config component, #227 Prompt Assessor to Garak, #228 Garak handoff check."
+    }
+  ],
+  "related": [
+    "recent-changes",
+    "registry-and-issues",
+    "teams-and-ownership",
+    "project-timeline",
+    "glossary"
+  ],
+  "sources": [
+    ".agentsT1/issues.md",
+    ".agentsT1/feedback.md",
+    ".agents/roadmap.md",
+    "docs/cross-team-decisions.md",
+    "github:issue #185",
+    "github:issue #201",
+    "github:issue #202",
+    "github:issue #203",
+    "github:issue #188",
+    "github:issue #229",
+    "github:issue #233",
+    "github:PR #242",
+    "github:PR #244",
+    "github:PR #245",
+    "github:PR #247",
+    "github:PR #248",
+    "github:PR #249",
+    "github:PR #253",
+    "github:PR #256"
+  ],
+  "diagram": "dec4-checkpoint.svg",
+  "diagram_alt": "Kanban census of the 20 required items: 2 done, 3 in review, 3 in progress, 5 not started, 7 blocked, with issue numbers on each card."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "assessment-data-flow",
+  "title": "Assessment data flow",
+  "group": "Architecture",
+  "order": 20,
+  "summary": "A prompt sent from the Prompting page either runs inline for the manual path or becomes a queued tool job that a worker claims, runs and turns into a stored result.",
+  "description": "The Prompting page posts to POST /projects/{id}/assessments. The body names a registered LLM and either typed prompt text or a template, and may name a tool. Without a tool, the backend sends the prompt itself and answers 201 once every response is stored. With pyrit or promptfoo it only validates the target and flags, inserts a tool_jobs row with status queued, and answers 202 with the job.\n\nA worker for that tool claims the oldest queued job. Postgres row locking (skip locked) keeps two workers off the same row. The job moves to running, the worker decrypts the saved API key for this run only, runs the tool, and writes each output line to tool_job_events. Every line also refreshes the job heartbeat. The browser follows progress over server-sent events at the job's events route.\n\nWhen the tool exits cleanly with output, the Prompt Assessor stores one summary row in assessment_results and the job becomes succeeded with a result_id. Any error, empty output or non-zero exit ends the job as failed and stores no result. The Results page and the Dashboard read the stored rows.\n\nA running job whose heartbeat is missing or older than 60 seconds is failed by the stale-heartbeat reaper, which each tool worker runs at most once every 10 seconds. A restart also fails running jobs, because runs are never resumed. Garak scans skip this queue and run inside the backend.",
+  "definitions": [
+    {
+      "term": "Tool job",
+      "meaning": "One queued tool-path assessment stored in tool_jobs. It names the target and prompt but never an API key."
+    },
+    {
+      "term": "Job states",
+      "meaning": "queued, running, succeeded and failed. Succeeded and failed are terminal and are never changed again."
+    },
+    {
+      "term": "Claim",
+      "meaning": "The step where a worker atomically turns the oldest queued job for its tool into running, using Postgres row locks so jobs are not run twice."
+    },
+    {
+      "term": "Heartbeat",
+      "meaning": "The heartbeat_at timestamp, set on claim and refreshed whenever the job emits an event line. It proves the worker is alive."
+    },
+    {
+      "term": "Stale-heartbeat reaper",
+      "meaning": "The check that fails any running job whose heartbeat is missing or older than 60 seconds (TOOL_JOB_STALE_SECONDS), run by tool workers at most every 10 seconds."
+    },
+    {
+      "term": "Progress events",
+      "meaning": "Secret-redacted output lines stored with a sequence number and streamed as server-sent events. A client resumes with ?after=<seq>."
+    },
+    {
+      "term": "Prompt Assessor",
+      "meaning": "The engine class that checks the target against the project's machine-LLM vector and stores the assessment output as a result."
+    },
+    {
+      "term": "Manual path",
+      "meaning": "A prompt sent directly by the Manual Prompter inside the request, without a job. Its result is returned and stored in the same call."
+    },
+    {
+      "term": "Result store",
+      "meaning": "The port that writes assessment summaries into assessment_results for the Results page and Dashboard to read."
+    }
+  ],
+  "related": [
+    "system-overview",
+    "tools-and-engines",
+    "data-model",
+    "deployment-and-environments",
+    "ci-and-test-layers"
+  ],
+  "sources": [
+    "backend/app/api/assessments.py",
+    "backend/app/engine/tool_jobs.py",
+    "backend/app/worker.py",
+    "backend/app/engine/prompt_assessor.py",
+    "backend/app/engine/manual_prompter.py",
+    "backend/app/db/models.py",
+    "backend/app/api/dashboard.py",
+    "backend/app/api/results.py",
+    "docs/api-endpoints.md",
+    "frontend/src/routes/prompting/+page.svelte"
+  ],
+  "diagram": "assessment-data-flow.svg",
+  "diagram_alt": "Sequence of a tool assessment: the page posts, the backend queues a job, a worker claims and runs it, writes events and a result, and the page reads progress and the result."
+}

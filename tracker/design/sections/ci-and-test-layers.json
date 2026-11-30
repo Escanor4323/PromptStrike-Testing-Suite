@@ -1,0 +1,65 @@
+{
+  "id": "ci-and-test-layers",
+  "title": "CI and test layers",
+  "group": "Process & people",
+  "order": 150,
+  "summary": "Four CI jobs run on every pull request, but Actions in the main repository cannot start jobs, so required CI runs in a team mirror.",
+  "description": "The workflow in .github/workflows/ci.yml has four jobs, and tests/README.md must change in the same commit as any job change. The unit job runs the Team 1 registry validator and regression tests, the backend pytest suite and the frontend production build. The docker-stack job runs pytest tests/docker against the Compose stack: health, discovery, the INT-1 chain and recovery. The kali-env job reruns the suite inside the official Kali container, and the ui job runs Playwright against the published frontend.\n\nLocally, ./run.sh --test is the quick check: it runs the tests but skips the timing-sensitive recovery marker, and ./run.sh --demo runs the full suite. The full suite uses an isolated Compose project, and the UI tests use isolated browser fixtures or disposable projects rather than saved project data. Never run docker compose down -v.\n\nSince 2026-11-16 every Actions job in the original repository is rejected before it starts with a payment or spending-limit error, so the runs are neither passes nor failures. CTD-008 therefore accepts a run in the team mirror when all four jobs pass on a tree identical to the PR's final head. The block is expected to clear when the billing cycle resets on December 1; that date comes from the team rather than the repository.",
+  "definitions": [
+    {
+      "term": "unit",
+      "meaning": "CI job: Team 1 registry validator and regression tests, pytest on tests/unit/backend, and the frontend npm build."
+    },
+    {
+      "term": "docker-stack",
+      "meaning": "CI job: pytest tests/docker against the Compose stack, covering health, discovery, the INT-1 chain and recovery."
+    },
+    {
+      "term": "kali-env",
+      "meaning": "CI job: the official kalilinux/kali-rolling container reruns the suite with Kali as the host, driving the runner's Docker engine."
+    },
+    {
+      "term": "ui",
+      "meaning": "CI job: Playwright with Chromium against the published Compose frontend on 127.0.0.1:5173."
+    },
+    {
+      "term": "run.sh --test",
+      "meaning": "Local quick check that runs backend and Docker tests but skips the timing-sensitive recovery marker; --demo runs the full suite first."
+    },
+    {
+      "term": "Isolated test project",
+      "meaning": "A separate Compose project and volume for tests, or disposable API-created projects, so test runs never touch saved project data."
+    },
+    {
+      "term": "CTD-008 mirror run",
+      "meaning": "A run of the same workflow in the Escanor4323 team mirror that counts as required CI when all four jobs pass on a tree identical to the PR's final head."
+    },
+    {
+      "term": "Billing block",
+      "meaning": "Since 2026-11-16 Actions jobs in the main repository are rejected before any step runs; they are neither passes nor application failures."
+    },
+    {
+      "term": "Tree comparison",
+      "meaning": "Mirror commit SHAs differ because history was rewritten, so git rev-parse <sha>^{tree} on both sides must match."
+    }
+  ],
+  "related": [
+    "ctd-004-workflow",
+    "decisions-ctds",
+    "deployment-and-environments",
+    "registry-and-issues",
+    "recent-changes"
+  ],
+  "sources": [
+    ".github/workflows/ci.yml",
+    "tests/README.md",
+    "docs/cross-team-decisions.md",
+    "run.sh",
+    ".agents/testing-strategy.md",
+    ".agentsT1/testing-strategy.md",
+    "tests/ci/kali-env.sh",
+    "tests/ci/free-runner-disk.sh"
+  ],
+  "diagram": "ci-and-test-layers.svg",
+  "diagram_alt": "Layer stack of the four CI jobs beside three places they run: local run.sh --test, the team mirror that satisfies the CTD-004 gate, and the blocked main-repository Actions."
+}

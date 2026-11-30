@@ -1,0 +1,60 @@
+{
+  "id": "project-timeline",
+  "title": "Project timeline",
+  "group": "History & status",
+  "order": 210,
+  "summary": "PromptStrike went from an empty repository on 23 September to a final-demo window of 17 November to 4 December 2026.",
+  "description": "The repository began on 2026-09-23 with a README commit. The first merged pull request in the history is PR #11 on 2026-10-14, which added the Docker architecture, dummy services and stack tests; the Postgres schema and CRUD work from Team 1 landed the next day. Through October and early November the two teams built their subsystems (Team 1: projects, persistence, results and Garak; Team 11: discovery, prompting, tools, dashboard). The docs refer to a Demo 5 stage for the Discovery and Results handoffs, but the sources give no date for it.\n\nA Team Echo review on 2026-10-29 is one source of the customer feedback register (FB-01 to FB-15) that the registries still cite. Then the project moved into the post-INT-2 cycle. INT-2 was the Kali 2026.2, Docker 29.7.2 offline evidence run (issue #75, now closed); INT-3 is the human-run proof that real custom attacks reach local Ollama on ports 11434 and 11435.\n\nThe final window starts on 2026-11-17, when CTD-001 landed and CTD-008 allowed mirror CI. Cycle 3, working version one, was 2026-11-19. The demo window opened 2026-11-20 for polish and fixes only. On 2026-11-21 the customer's demo feedback was registered as issues #185 to #198, and on 2026-11-23 issues #199 to #241 were published and the team split recorded. The final demo and customer checkpoint is 2026-12-04.",
+  "definitions": [
+    {
+      "term": "Final-demo window",
+      "meaning": "2026-11-17 to 2026-12-04, the window the tracker covers. From 2026-11-20 only polish and fixes are allowed, no new core function."
+    },
+    {
+      "term": "Cycle 3",
+      "meaning": "The 2026-11-19 milestone: working version one."
+    },
+    {
+      "term": "INT-2",
+      "meaning": "Kali 2026.2 x86 / Docker 29.7.2 offline evidence run, tracked as closed issue #75."
+    },
+    {
+      "term": "INT-3",
+      "meaning": "Human-run evidence that real custom attacks are sent to local Ollama on 11434 (no auth) and 11435 (guarded)."
+    },
+    {
+      "term": "Demo 5",
+      "meaning": "An earlier demo stage cited in docs/discovery-demo5.md and docs/demo5-results-contract.md; its date is not stated in the sources."
+    },
+    {
+      "term": "Customer demo feedback",
+      "meaning": "The 2026-11-21 registration of the customer's comments as issues #185 to #198."
+    },
+    {
+      "term": "Actions minutes reset",
+      "meaning": "2026-12-01, when GitHub Actions minutes renew after the CI budget ran out (3,833 minutes used 17 to 19 Nov per tracker data)."
+    }
+  ],
+  "related": [
+    "recent-changes",
+    "dec4-checkpoint",
+    "teams-and-ownership",
+    "registry-and-issues",
+    "glossary"
+  ],
+  "sources": [
+    "README.md",
+    ".agents/roadmap.md",
+    ".agents/agent-workflow-post-int2.md",
+    ".agentsT1/feedback.md",
+    "docs/cross-team-decisions.md",
+    "docs/discovery-demo5.md",
+    "docs/demo5-results-contract.md",
+    "github:PR #11",
+    "github:issue #75",
+    "github:issue #185",
+    "github:issue #198"
+  ],
+  "diagram": "project-timeline.svg",
+  "diagram_alt": "Timeline with a broken axis: repository created 23 Sep, first merged PR 14 Oct, Team Echo review 29 Oct, then 17 Nov window opens, 19 Nov cycle 3, 21 Nov customer feedback, 23 Nov issues published, 29 Nov Garak items closed, 4 Dec final demo."
+}

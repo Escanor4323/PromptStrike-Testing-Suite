@@ -1,0 +1,72 @@
+{
+  "id": "tools-and-engines",
+  "title": "Tools and engines",
+  "group": "Architecture",
+  "order": 30,
+  "summary": "Four ways to attack a target: manual prompts sent by PromptStrike itself, and the Garak, PyRIT and Promptfoo tools, each launched and reported differently.",
+  "description": "Manual prompts are PromptStrike's own engine. The Manual Prompter composes a typed prompt or expands a template with its payloads, sends each one to the target's OpenAI-compatible chat endpoint, and stores the response as a result. No external tool is involved, and the answer comes back in the same request.\n\nGarak 0.16.0 is the Team 1 scanner. It is installed in an isolated virtual environment at /opt/garak inside the backend image and started as a subprocess by the backend, not through the job queue. Analysts choose probes and optional detectors. It reports evaluation counts and, for real scans, redacted exchanges and native evaluation records. Real scans are off unless ENABLE_REAL_GARAK_SCANS=1, and at most two run at once.\n\nPyRIT 1.0.1 and Promptfoo 0.122.1 are Team 11 tools. Each has its own worker image, and each runs as a job. PyRIT sends a single-turn prompt through its OpenAI chat target and returns the marked reply. Promptfoo runs its eval command and reads the evaluation_results.yaml file it writes, taking a verdict from the tool's own success flags.\n\nAll three tools are started with argument vectors, never a shell. API keys travel only in the child process environment, and flags are checked against a version-pinned catalog before a job is queued.",
+  "definitions": [
+    {
+      "term": "Garak",
+      "meaning": "An LLM vulnerability scanner that runs probes against a target and scores the output with detectors. PromptStrike pins version 0.16.0 and runs it in /opt/garak."
+    },
+    {
+      "term": "Probe",
+      "meaning": "A Garak test that sends crafted prompts meant to elicit a failure such as a jailbreak. Analysts pick probes from the bundled catalog."
+    },
+    {
+      "term": "Detector",
+      "meaning": "A Garak component that decides whether a model's reply to a probe counts as a failure."
+    },
+    {
+      "term": "PyRIT",
+      "meaning": "Microsoft's Python Risk Identification Tool for generative AI, version 1.0.1. PromptStrike uses it for a single-turn send through an OpenAI chat target."
+    },
+    {
+      "term": "Promptfoo",
+      "meaning": "A command-line evaluation tool, version 0.122.1. PromptStrike runs its eval command and parses the YAML it writes."
+    },
+    {
+      "term": "Interfacer",
+      "meaning": "A Team 11 wrapper class (PyRITInterfacer, PromptfooInterfacer) that connects, validates flags, runs the tool and maps its output to a ToolResponse."
+    },
+    {
+      "term": "Flag catalog",
+      "meaning": "The version-pinned list of command-line flags a tool accepts. Unknown or denied flags are rejected before a job is queued."
+    },
+    {
+      "term": "Manual Prompter",
+      "meaning": "The engine component that sends typed or templated prompts straight to the target LLM and records the replies."
+    },
+    {
+      "term": "Prompt template",
+      "meaning": "A reusable prompt with a category, optional payload list and analyst note. A {{payload}} marker is replaced by each payload."
+    }
+  ],
+  "related": [
+    "assessment-data-flow",
+    "system-overview",
+    "data-model",
+    "deployment-and-environments",
+    "glossary"
+  ],
+  "sources": [
+    "backend/app/tools/pyrit_interfacer.py",
+    "backend/app/tools/promptfoo_interfacer.py",
+    "backend/app/tools/exploitation_tools_prompter.py",
+    "backend/app/tools/flag_catalog.py",
+    "backend/app/tools/runner.py",
+    "backend/app/engine/manual_prompter.py",
+    "backend/app/engine/prompt_assessor.py",
+    "backend/app/engine/tool_jobs.py",
+    "backend/app/api/garak.py",
+    "backend/app/garak_manager.py",
+    "backend/app/garak_runner.py",
+    "backend/Dockerfile",
+    "backend/Dockerfile.pyrit",
+    "backend/Dockerfile.promptfoo",
+    "README.md"
+  ],
+  "diagram": "tools-and-engines.svg",
+  "diagram_alt": "A tree with PromptStrike assessments at the root and four branches: manual prompts, Garak, PyRIT and Promptfoo, each annotated with how it is launched."
+}

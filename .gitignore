@@ -11,3 +11,4 @@ agentdb.rvf*
 tracker/state.json
 tracker/*.tmp
 tracker/STATUS.md
+tracker/design/.index/

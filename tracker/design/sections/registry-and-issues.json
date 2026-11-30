@@ -1,0 +1,66 @@
+{
+  "id": "registry-and-issues",
+  "title": "Team 1 registry and GitHub issues",
+  "group": "Process & people",
+  "order": 140,
+  "summary": "Team 1's work queue is a validated Markdown registry whose rows map to GitHub issues and move through five statuses.",
+  "description": "Team 1 keeps its work queue in .agentsT1/issues.md. Each item has an ID of the form T1-AREA-NN, such as T1-GARAK-03 or T1-API-01, a row in the ordered queue and a body with fixed fields (Status, Priority, Owner, Depends on, Question gates, Evidence, Landed and others) plus checkbox acceptance criteria.\n\nStatus is one of five words. OPEN means work remains, IN_PROGRESS means an eligible issue has an active owner, BLOCKED means a named question or external dependency stops it, and HUMAN is a human decision or evidence gate. NEXT is the lowest-order OPEN or IN_PROGRESS issue whose dependencies are all DONE and whose question gates are resolved; BLOCKED, HUMAN and DONE never hold it.\n\nDONE requires every acceptance box checked, actual evidence, a verified Landed record, passing tests, DONE dependencies and resolved gates. A pushed but unmerged branch is not landed.\n\n.agentsT1/scripts/validate_registry.py checks these rules without dependencies, and CI's unit job runs it with its regression tests. On the working branch, queue rows also carry a GitHub column linking each open row to an issue in the team mirror repository, and a sync script publishes rows and reports drift.",
+  "definitions": [
+    {
+      "term": "T1-* ID",
+      "meaning": "A registry identifier of the form T1-AREA-NN (for example T1-DB-01) that names one bounded work item and is used in branches, commits and GitHub issue titles."
+    },
+    {
+      "term": "OPEN",
+      "meaning": "Work remains; eligible once every dependency is DONE and every listed question gate is RESOLVED."
+    },
+    {
+      "term": "IN_PROGRESS",
+      "meaning": "An eligible issue with an active owner; order still determines NEXT."
+    },
+    {
+      "term": "BLOCKED",
+      "meaning": "A named unresolved question or external dependency prevents the slice."
+    },
+    {
+      "term": "HUMAN",
+      "meaning": "A human decision or evidence gate; never chosen autonomously as NEXT."
+    },
+    {
+      "term": "DONE",
+      "meaning": "All criteria checked, evidence and a verified Landed record attached, tests passing, dependencies DONE and gates resolved."
+    },
+    {
+      "term": "NEXT",
+      "meaning": "The pointer to the lowest-order eligible OPEN or IN_PROGRESS issue, kept in step with the workflow file."
+    },
+    {
+      "term": "Question gate",
+      "meaning": "A T1-OQ-NN open question that must be RESOLVED before a dependent issue may start."
+    },
+    {
+      "term": "Registry validator",
+      "meaning": "validate_registry.py, a dependency-free check of fields, statuses, dependencies, NEXT, links and contract references; its regression suite runs in CI."
+    },
+    {
+      "term": "GitHub issue mapping",
+      "meaning": "Each registry row maps to one GitHub issue via a GitHub column on the working branch; GitHub assignees are the source of truth for who works on it."
+    }
+  ],
+  "related": [
+    "teams-and-ownership",
+    "ctd-004-workflow",
+    "ci-and-test-layers",
+    "project-timeline",
+    "dec4-checkpoint"
+  ],
+  "sources": [
+    ".agentsT1/issues.md",
+    ".agentsT1/agent-workflow.md",
+    ".agentsT1/scripts/validate_registry.py",
+    ".agentsT1/README.md",
+    ".github/workflows/ci.yml"
+  ],
+  "diagram": "registry-and-issues.svg",
+  "diagram_alt": "State machine of OPEN, IN_PROGRESS, BLOCKED, HUMAN and DONE with the NEXT rule and the validator check on DONE rows."
+}

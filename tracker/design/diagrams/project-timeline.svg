@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1100 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="project-timeline-title project-timeline-desc" id="project-timeline-root">
+      <title id="project-timeline-title">Project timeline, Sep to Dec 2026</title>
+      <desc id="project-timeline-desc">Timeline from repository creation on 23 September through the 17 November to 4 December window, with the axis broken between 29 October and 17 November.</desc>
+      <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #project-timeline-root { --color-paper:#f5f5f5; --color-ink:#2d3142; --color-muted:#4f5d75; --color-accent:#bf4520;
+      --font-sans:'Geist', system-ui, sans-serif; --font-serif:'Instrument Serif', serif; --font-mono:'Geist Mono', ui-monospace, monospace; }
+      #project-timeline-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #project-timeline-root .scroll { overflow-x:auto; }</style><pattern id="project-timeline-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#2d3142" fill-opacity="0.10"/></pattern></defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <rect width="100%" height="100%" fill="url(#project-timeline-dots)" opacity="0.55"/>
+<line x1="60" y1="140" x2="400" y2="140" stroke="#4f5d75" stroke-width="1" stroke-opacity="0.45"/>
+<line x1="440" y1="140" x2="1071" y2="140" stroke="#4f5d75" stroke-width="1" stroke-opacity="0.45"/>
+<line x1="416" y1="130" x2="424" y2="150" stroke="#2d3142" stroke-width="1"/>
+<line x1="480" y1="134" x2="480" y2="146" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<line x1="711" y1="134" x2="711" y2="146" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<line x1="942" y1="134" x2="942" y2="146" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<line x1="100" y1="140" x2="100" y2="184" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="100" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">23 SEP</text>
+<text x="100" y="212" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Repository created</text>
+<text x="100" y="226" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">first commit</text>
+<circle cx="100" cy="140" r="4" fill="#2d3142"/>
+<line x1="240" y1="94" x2="240" y2="140" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="240" y="60" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">14 OCT</text>
+<text x="240" y="76" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">First merged PR</text>
+<text x="240" y="90" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">#11 Docker stack</text>
+<circle cx="240" cy="140" r="4" fill="#2d3142"/>
+<line x1="380" y1="140" x2="380" y2="184" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="380" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">29 OCT</text>
+<text x="380" y="212" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Team Echo review</text>
+<text x="380" y="226" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">customer feedback</text>
+<circle cx="380" cy="140" r="4" fill="#2d3142"/>
+<line x1="480" y1="94" x2="480" y2="140" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="480" y="60" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">17 NOV</text>
+<text x="480" y="76" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Window opens</text>
+<text x="480" y="90" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">CTD-001, CTD-008</text>
+<circle cx="480" cy="140" r="4" fill="#2d3142"/>
+<line x1="546" y1="140" x2="546" y2="184" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="546" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">19 NOV</text>
+<text x="546" y="212" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Cycle 3 version one</text>
+<text x="546" y="226" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">INT-3 send fix #177</text>
+<circle cx="546" cy="140" r="4" fill="#2d3142"/>
+<line x1="612" y1="94" x2="612" y2="140" stroke="#bf4520" stroke-width="1"/>
+<text x="612" y="60" fill="#bf4520" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">21 NOV</text>
+<text x="612" y="76" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Customer feedback</text>
+<text x="612" y="90" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">#185 to #198</text>
+<circle cx="612" cy="140" r="6" fill="#bf4520"/>
+<line x1="678" y1="140" x2="678" y2="184" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="678" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">23 NOV</text>
+<text x="678" y="212" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Issues published</text>
+<text x="678" y="226" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">#199 to #241</text>
+<circle cx="678" cy="140" r="4" fill="#2d3142"/>
+<line x1="876" y1="94" x2="876" y2="140" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="876" y="60" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">29 NOV</text>
+<text x="876" y="76" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">GARAK-03, -06 closed</text>
+<text x="876" y="90" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">#250 merged</text>
+<circle cx="876" cy="140" r="4" fill="#2d3142"/>
+<line x1="1041" y1="140" x2="1041" y2="184" stroke="#bf4520" stroke-width="1"/>
+<text x="1041" y="196" fill="#bf4520" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.1em">4 DEC</text>
+<text x="1041" y="212" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Final demo</text>
+<text x="1041" y="226" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">customer checkpoint</text>
+<circle cx="1041" cy="140" r="6" fill="#bf4520"/>
+<line x1="40" y1="240" x2="1060" y2="240" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="256" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<circle cx="52" cy="272" r="4" fill="#2d3142"/>
+<text x="68" y="276" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Event</text>
+<circle cx="148" cy="272" r="6" fill="#bf4520"/>
+<text x="164" y="276" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Focal event</text>
+<text x="280" y="276" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif" font-style="italic">Right of the break, one day is 33 px; left of it the scale is compressed.</text>
+    </svg>

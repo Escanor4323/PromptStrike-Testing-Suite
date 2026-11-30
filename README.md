@@ -112,6 +112,22 @@ Tests use stub servers on random local ports and never contact a real model.
   `TRACKER_REPO=owner/name`. Names shown for GitHub logins come from `PEOPLE` in `tracker.py`; add or override them
   with a `"people": {"login": "Name"}` object in `config.json`. Run `python3 tracker/tracker.py doctor` to check all
   three; a failed sync prints the same next step. Redis is optional: without it the tracker keeps its disk copy.
+- **Design & definitions:** the "Design & definitions" tab on the tracker page (`/tracker#design`, deep link
+  `#design/<section-id>`) explains the architecture, process, history and terms, with a diagram per section. Content is
+  `tracker/design/sections/<id>.json` plus `tracker/design/diagrams/<id>.svg`; `tracker/design.py` reads it. Typing in
+  the search box lists matching sections live (click one to open it); "Ask the project" returns an answer with sources
+  and related sections from `tracker/knowledge.py` when it is available, and falls back to the section index when it is
+  not. The page shows the search mode (lexical or vector); "Rebuild index" rebuilds the knowledge index in the
+  background. Routes: `GET /api/design/index`, `/api/design/section/<id>`, `/api/design/status`,
+  `/design/diagram/<id>.svg`; `POST /api/design/search`, `/ask` (body `{"q": "..."}`, max 500 characters), `/reindex`.
+- **Search and ask (optional, all free and local):** without any extras the Design tab uses keyword search over the
+  section files. For meaning-based search and written answers: `pip install pymilvus milvus-lite sentence-transformers`
+  (Milvus Lite stores the index in `tracker/design/.index/`, ignored by git; point `KB_MILVUS_URI` at a Milvus server to use
+  one instead), then `python3 tracker/knowledge.py build`. The embedding model is `all-MiniLM-L6-v2` (downloaded once).
+  Answers come from a local model through Ollama (`ollama pull qwen2.5:3b`; override with `KB_LLM_MODEL`, `OLLAMA_URL`);
+  without Ollama you get the best matching passages instead. The project documents it indexes are read from the repo in
+  `PROJECT_REPO` (a git checkout, default `../CS4311_PromptStrike_Echo_Fall2026`-style path; set it for your machine) at
+  `PROJECT_REF`. Rebuild after the sections or the project change: the "Rebuild index" button or the command above.
 - **Persistence:** both the checklist run and the tracker are saved to Redis (`127.0.0.1:6379`, container
   `promptstrike-tracker-redis`, append-only, restarts with Docker) and to disk. On start the site reopens the last
   run; `--new-run` starts a fresh one. Screenshots stay on disk. `PS_REDIS=off` disables Redis (tests run that way).

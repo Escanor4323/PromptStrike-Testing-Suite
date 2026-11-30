@@ -1,0 +1,65 @@
+{
+  "id": "deployment-and-environments",
+  "title": "Deployment and environments",
+  "group": "Architecture",
+  "order": 50,
+  "summary": "Docker Compose runs the stack on Kali with a per-container watchdog, one demo project and a separate test project, started through run.sh.",
+  "description": "docker-compose.yml defines db, backend, frontend, pyrit-worker, promptfoo-worker and a mock-llm that belongs to the test profile. Services share promptstrike_net, and only the frontend port (default 5173) is published. The database starts first, the backend waits for a healthy database, and the frontend waits for a healthy backend. Workers wait for the database.\n\nEvery service has a health check (10 second interval, 3 retries) and restart: unless-stopped. Compose restarts on exit, not on unhealthy, so each container runs under docker/healthwatch.sh. It repeats the same check and exits after three failures, which restarts only that container. It needs no Docker socket. The pgdata volume survives all of this.\n\nrun.sh is the launcher. Plain ./run.sh builds and starts the demo project promptstrike-demo5 and prints the URL once /api/ready passes. --offline refuses to build or pull. --test and --demo run the unit and Docker suites on a separate promptstrike-tests project on a free port, then start the main stack. --evidence writes a record of the run.\n\nThe target is Kali Linux 2026.2, native or as a VirtualBox VM, with Docker. A Kali OVA checklist lets a reviewer verify the same build. After the first online build the stack runs with no network access.",
+  "definitions": [
+    {
+      "term": "Compose project",
+      "meaning": "A named instance of the stack. Names isolate containers and the pgdata volume: promptstrike-demo5 for demos, promptstrike-tests for tests, promptstrike for plain docker compose."
+    },
+    {
+      "term": "healthwatch.sh",
+      "meaning": "The entrypoint wrapper that runs a service's health check itself and exits non-zero after N failures so Compose restarts that one container."
+    },
+    {
+      "term": "Health check",
+      "meaning": "A per-service probe: pg_isready for the database, GET /health on the backend, GET /healthz on the frontend, a version check for each worker."
+    },
+    {
+      "term": "Test profile",
+      "meaning": "The Compose profile that adds mock-llm. docker compose up does not start it."
+    },
+    {
+      "term": "run.sh modes",
+      "meaning": "Default, --offline, --test, --demo, plus --evidence. Test and demo modes need Python 3.14 with Unicode 16.0.0."
+    },
+    {
+      "term": "pgdata",
+      "meaning": "The named volume holding PostgreSQL data. Never run docker compose down -v or remove it."
+    },
+    {
+      "term": "Offline runtime",
+      "meaning": "After the first image build, nothing is downloaded at startup, so the stack runs air-gapped. Images can be moved with docker save and docker load."
+    },
+    {
+      "term": "Kali OVA",
+      "meaning": "The Kali Linux virtual machine image a reviewer uses to check the demo, with a written verification checklist."
+    },
+    {
+      "term": "host.docker.internal",
+      "meaning": "The name Compose maps to the Kali host, used to reach a local Ollama model from the backend and workers."
+    }
+  ],
+  "related": [
+    "system-overview",
+    "assessment-data-flow",
+    "ci-and-test-layers",
+    "decisions-ctds",
+    "glossary"
+  ],
+  "sources": [
+    "docker-compose.yml",
+    "docker/healthwatch.sh",
+    "docker/README.md",
+    "docker/mock-llm/server.py",
+    "run.sh",
+    "README.md",
+    "docs/kali-demo-verification.md",
+    "tests/README.md"
+  ],
+  "diagram": "deployment-and-environments.svg",
+  "diagram_alt": "Deployment view: the Compose project containing frontend, backend, workers and database on a Kali host, with the frontend port published and the mock LLM only in the test profile."
+}

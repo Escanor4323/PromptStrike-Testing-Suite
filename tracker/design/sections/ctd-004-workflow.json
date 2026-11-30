@@ -1,0 +1,65 @@
+{
+  "id": "ctd-004-workflow",
+  "title": "CTD-004 source-control workflow",
+  "group": "Process & people",
+  "order": 120,
+  "summary": "CTD-004 is the common branch, commit, review and landing policy that both teams follow for every change.",
+  "description": "CTD-004 in docs/cross-team-decisions.md is the single source-control policy for both workspaces. A new branch is named type/team-local-id-short-slug, lowercase and under 60 characters, based on current origin/main. Team words are team1, team11 and team11-1, and team11-1 is mandatory whenever the branch changes something both teams depend on.\n\nA new branch opens with an empty commit declaring scope, base revision and Reviewer: Joel Martinez Alvarado. Every later commit carries seven nonblank trailers: Team, Work, Truth, Answers, Evidence, Reviewer and Refs, using none with a reason where needed. Before each commit the author walks the constraint list covering ownership, SDD references, secrets, SQL, isolation and documentation; a failed required check stops the commit.\n\nA technical change needs a test that exists and passes, and all four CI jobs must pass. Joel reviews every branch, and a shared artifact also needs a named acknowledger from each team. After a verified merge, the commit, PR URL, date and actual checks go in the issue's Landed field; unmerged work says not landed.\n\nThe Team 11 workflow adds that no PR text or commit may contain an AI co-author or generated-with line, and its history check lists the trailers for every commit on the branch.",
+  "definitions": [
+    {
+      "term": "Branch name",
+      "meaning": "type/team-local-id-short-slug, lowercase, under 60 characters; types are feat, fix, refactor, test, docs, ci, chore, spec and issue."
+    },
+    {
+      "term": "Opening commit",
+      "meaning": "An empty first commit on a new branch declaring scope, base revision and the reviewer; a resumed branch keeps its history and gets no retrospective one."
+    },
+    {
+      "term": "Seven trailers",
+      "meaning": "Team, Work, Truth, Answers, Evidence, Reviewer and Refs, each nonblank on every commit."
+    },
+    {
+      "term": "Constraint walk",
+      "meaning": "The pre-commit check of ownership, authoritative SDD and decision references, secrets, parameterized SQL, isolation, tests and documentation consistency."
+    },
+    {
+      "term": "Reviewer",
+      "meaning": "Joel Martinez Alvarado reviews every branch; approval by one team never implies approval by the other."
+    },
+    {
+      "term": "Landed record",
+      "meaning": "Section 8 evidence: after a verified merge, the commit, PR URL, date and actual checks written into the issue's Landed field."
+    },
+    {
+      "term": "Existing PR125 exception",
+      "meaning": "The one recorded exception: docs/team1-agent-workspace predates the policy and lacks an opening declaration, so it is documented rather than waived."
+    },
+    {
+      "term": "No AI attribution",
+      "meaning": "No commit or PR text may contain an AI co-author or generated-with line (Team 11 post-INT-2 workflow)."
+    },
+    {
+      "term": "History check",
+      "meaning": "git log --format with %(trailers:only) over base..HEAD; every commit must show all seven trailers and the first must be the opening commit."
+    },
+    {
+      "term": "AI-trailer check",
+      "meaning": "Before a push, the commits of the branch are scanned for AI attribution lines such as Co-authored-by or a 'Generated with' line, and a branch carrying any is not pushed. The project rule is in .agents/agent-workflow-post-int2.md; reviewers run a local ai-trailer-check script that is not committed in the repo."
+    }
+  ],
+  "related": [
+    "teams-and-ownership",
+    "decisions-ctds",
+    "registry-and-issues",
+    "ci-and-test-layers"
+  ],
+  "sources": [
+    "docs/cross-team-decisions.md",
+    ".agents/agent-workflow-post-int2.md",
+    ".agentsT1/agent-workflow.md",
+    "AGENTS.md",
+    ".agentsT1/AGENTS.md"
+  ],
+  "diagram": "ctd-004-workflow.svg",
+  "diagram_alt": "Flowchart of eight steps from branching and the empty opening commit through trailers, constraint walk, tests, review, merge and the landed record, with a no-AI-attribution rule beneath."
+}
